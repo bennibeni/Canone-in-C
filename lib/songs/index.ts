@@ -33,6 +33,8 @@ import { smokeOnTheWater } from "./smoke-on-the-water";
 import { stairwayToHeaven } from "./stairway-to-heaven";
 import { cocaine } from "./cocaine";
 import { tomAndJerryShow } from "./tom-and-jerry-show";
+import { nunMeScuccia } from "./nun-me-scuccia";
+import { nunMeScucciaSpartito } from "./nun-me-scuccia-spartito";
 import { georgia } from "./georgia-on-my-mind";
 import { bodyAndSoul } from "./body-and-soul";
 import { fever } from "./fever";
@@ -53,9 +55,11 @@ const byTitle = (list: Song[]) => [...list].sort((x, y) => sortKey(x.title).loca
 export const STANDARDS: Song[] = byTitle([georgia, bodyAndSoul, fever, loverMan, summertime]);
 
 /** Brani ricostruiti da file MIDI (menu «Da MIDI») */
-export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfather, hallelujah, letItBe, lifeOnMars, noWomanNoCry, pinkPanther, ridersOnTheStorm, hotelCalifornia, knockinOnHeavensDoor, letsSpendTheNightTogether, smokeOnTheWater, stairwayToHeaven, cocaine, tomAndJerryShow]);
+export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfather, hallelujah, letItBe, lifeOnMars, noWomanNoCry, pinkPanther, ridersOnTheStorm, hotelCalifornia, knockinOnHeavensDoor, letsSpendTheNightTogether, smokeOnTheWater, stairwayToHeaven, cocaine, tomAndJerryShow, nunMeScuccia]);
+/** brani trascritti da uno spartito stampato */
+export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
-export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...STANDARDS, ...FROM_MIDI];
+export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
 
 export const getSong = (slug: string) => SONGS.find((s) => s.slug === slug);

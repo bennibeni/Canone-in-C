@@ -45,6 +45,17 @@ export default function SongApp({ slug }: { slug: string }) {
   const [repeat, setRepeat] = useState(false);
   const [metronome, setMetronome] = useState(false);
   const [countIn, setCountIn] = useState(true);
+  // note colorate (rosa / gialle / viola) dell'altra versione: mostrate e suonate solo se l'opzione è attiva
+  // colori di note «fantasma» presenti nel brano (in qualunque parte): le opzioni restano visibili in tutte le parti
+  const songTones = useMemo(() => {
+    const ms = song.parts.flatMap((p) => p.measures);
+    return { pink: ms.some((m) => m.ghost), yellow: ms.some((m) => m.ghost2), purple: ms.some((m) => m.ghost3) };
+  }, [song]);
+  const [playGhosts, setPlayGhosts] = useState<{ pink: boolean; yellow: boolean; purple: boolean }>({
+    pink: false,
+    yellow: false,
+    purple: false,
+  });
   const [sys, setSys] = useState<NameSystem>("it");
   const [labelMode, setLabelMode] = useState<LabelMode>("names");
   const [keyLabels, setKeyLabels] = useState<"c" | "all" | "none">("c");
@@ -87,7 +98,7 @@ export default function SongApp({ slug }: { slug: string }) {
     []
   );
 
-  const player = usePlayer({ built, tempo, mode, practice, loop, repeat, metronome, countIn, onFinish });
+  const player = usePlayer({ built, tempo, mode, practice, loop, repeat, metronome, countIn, playGhosts, onFinish });
   const { playing, pause, seek, userPress, userRelease, pressTargets } = player;
 
   // suono: sintetizzato o campioni .wav del pianoforte (scelta ricordata nel browser)
@@ -338,6 +349,7 @@ export default function SongApp({ slug }: { slug: string }) {
                   lo={lo}
                   hi={hi}
                   active={player.active}
+                  ghosts={player.ghosts.filter((g) => playGhosts[g.tone])}
                   targets={player.targets}
                   userKeys={player.userKeys}
                   sys={sys}
@@ -633,6 +645,15 @@ export default function SongApp({ slug }: { slug: string }) {
               <div className="grid grid-cols-2 gap-2">
                 <Toggle label="Metronomo" value={metronome} onChange={setMetronome} />
                 <Toggle label="Battuta d'attacco" value={countIn} onChange={setCountIn} />
+                {songTones.pink && (
+                  <Toggle label="Note rosa" value={playGhosts.pink} onChange={(v) => setPlayGhosts((p) => ({ ...p, pink: v }))} />
+                )}
+                {songTones.yellow && (
+                  <Toggle label="Note gialle" value={playGhosts.yellow} onChange={(v) => setPlayGhosts((p) => ({ ...p, yellow: v }))} />
+                )}
+                {songTones.purple && (
+                  <Toggle label="Note viola" value={playGhosts.purple} onChange={(v) => setPlayGhosts((p) => ({ ...p, purple: v }))} />
+                )}
                 <Toggle label="Ripeti" value={repeat} onChange={setRepeat} />
                 <Toggle label="Spartito: una riga" value={singleRow} onChange={setSingleRow} />
               </div>

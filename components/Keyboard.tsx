@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useMemo } from "react";
-import type { ScoreNote } from "@/lib/score";
+import type { GhostTone, ScoreNote } from "@/lib/score";
 import type { KeyState } from "@/hooks/usePlayer";
 import { keyboardLayout, noteName, type NameSystem, type Spelling } from "@/lib/notes";
 
@@ -12,6 +12,8 @@ interface Props {
   lo: number;
   hi: number;
   active: ScoreNote[];
+  /** tasti suonati da un'altra versione del brano: colorati di rosa, giallo o viola */
+  ghosts?: { midi: number; tone: GhostTone }[];
   targets: number[];
   userKeys: Map<number, KeyState>;
   sys: NameSystem;
@@ -21,7 +23,7 @@ interface Props {
   onRelease: (midi: number) => void;
 }
 
-function KeyboardImpl({ lo, hi, active, targets, userKeys, sys, spelling, labels, onPress, onRelease }: Props) {
+function KeyboardImpl({ lo, hi, active, ghosts = [], targets, userKeys, sys, spelling, labels, onPress, onRelease }: Props) {
   const { keys, whiteCount } = useMemo(() => keyboardLayout(lo, hi), [lo, hi]);
   const activeMap = useMemo(() => {
     const m = new Map<number, "R" | "L">();
@@ -35,6 +37,8 @@ function KeyboardImpl({ lo, hi, active, targets, userKeys, sys, spelling, labels
     return m;
   }, [active]);
   const targetSet = useMemo(() => new Set(targets), [targets]);
+  const ghostMap = useMemo(() => new Map(ghosts.map((g) => [g.midi, g.tone])), [ghosts]);
+
 
   const H = 5.2; // altezza tasti bianchi in unità
   const BH = 3.3;
@@ -46,6 +50,10 @@ function KeyboardImpl({ lo, hi, active, targets, userKeys, sys, spelling, labels
     if (u === "down") return black ? "#a16207" : "#fde68a";
     const h = activeMap.get(midi);
     if (h) return HAND_COLOR[h];
+    const g = ghostMap.get(midi);
+    if (g === "pink") return black ? "#be185d" : "#f9a8d4";
+    if (g === "yellow") return black ? "#a16207" : "#fde047";
+    if (g === "purple") return black ? "#7e22ce" : "#c084fc";
     return black ? "#111827" : "#f8fafc";
   };
 
@@ -95,7 +103,7 @@ function KeyboardImpl({ lo, hi, active, targets, userKeys, sys, spelling, labels
           const isC = k.midi % 12 === 0;
           const showLabel = labels === "all" || (labels === "c" && isC);
           return (
-            <g key={k.midi} data-midi={k.midi} {...handlers(k.midi)} className="cursor-pointer">
+            <g key={k.midi} data-midi={k.midi} data-ghost={ghostMap.get(k.midi)} {...handlers(k.midi)} className="cursor-pointer">
               <rect
                 x={k.x + 0.03}
                 y={0}
@@ -139,7 +147,7 @@ function KeyboardImpl({ lo, hi, active, targets, userKeys, sys, spelling, labels
       {keys
         .filter((k) => k.black)
         .map((k) => (
-          <g key={k.midi} data-midi={k.midi} {...handlers(k.midi)} className="cursor-pointer">
+          <g key={k.midi} data-midi={k.midi} data-ghost={ghostMap.get(k.midi)} {...handlers(k.midi)} className="cursor-pointer">
             <rect
               x={k.x}
               y={0}

@@ -20,7 +20,11 @@ export interface ScoreNote {
   finger?: number; // diteggiatura (1 = pollice … 5 = mignolo)
   /** gruppo irregolare (terzina…) a cui appartiene la nota */
   tuplet?: TupletInfo;
+  /** solo per le note «fantasma»: colore del tasto (rosa = `ghost`, giallo = `ghost2`, viola = `ghost3`) */
+  tone?: GhostTone;
 }
+
+export type GhostTone = "pink" | "yellow" | "purple";
 
 export interface TupletInfo {
   /** identificativo del gruppo, uguale per tutte le note e pause del gruppo */
@@ -98,6 +102,13 @@ export interface Measure {
   rf?: string;
   /** diteggiatura della mano sinistra; se manca si usa `Song.lhPattern` */
   lf?: string;
+  /** note di un'altra versione del brano (es. dallo spartito) da segnare con un pallino sulla tastiera,
+   *  senza suonarle; stessa sintassi di `rh`/`lh`, con le pause che completano la battuta */
+  ghost?: string;
+  /** seconda serie di note di un'altra versione, mostrate in giallo (stessa sintassi di `ghost`) */
+  ghost2?: string;
+  /** terza serie di note, mostrate in viola (stessa sintassi di `ghost`) */
+  ghost3?: string;
 }
 
 export interface VideoDef {
@@ -156,7 +167,7 @@ export interface Song {
   /** diteggiatura ciclica della sinistra quando la battuta non ha `lf` */
   lhPattern?: number[];
   /** raccolta del menu: "facili" = sezione «Brani facili», "blues" = sezione «Blues», "standards" = sezione «Standards», "midi" = sezione «Da MIDI» (default: brani principali) */
-  collection?: "facili" | "blues" | "standards" | "midi";
+  collection?: "facili" | "blues" | "standards" | "midi" | "spartiti";
   /** registrazione dell'esecuzione (percorso in /public), mostrata con un lettore audio */
   audio?: string;
   /** link esterni al brano (es. un'esecuzione su YouTube), mostrati sotto i riconoscimenti */
@@ -299,6 +310,8 @@ const nums = (s?: string) => (s ? s.trim().split(/\s+/).map((t) => t.split("/").
 export interface BuiltPart {
   part: Part;
   notes: ScoreNote[];
+  /** note «fantasma» da `Measure.ghost` (rosa) e `Measure.ghost2` (gialle): tasti colorati, suonate solo a richiesta */
+  ghosts: ScoreNote[];
   rests: ScoreRest[];
   length: number; // sedicesimi
   minMidi: number;
@@ -337,16 +350,21 @@ export function buildPart(
   };
   const notes: ScoreNote[] = [];
   const rests: ScoreRest[] = [];
+  const ghosts: ScoreNote[] = [];
   const mlen = (song.beats ?? 4) * 4;
   source.measures.forEach((m, i) => {
     notes.push(...parseVoice(m.rh, "R", i, i * mlen, 4, nums(m.rf), undefined, key, rests, mlen));
     notes.push(...parseVoice(m.lh, "L", i, i * mlen, 2, nums(m.lf), song.lhPattern, key, rests, mlen));
+    if (m.ghost) ghosts.push(...parseVoice(m.ghost, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "pink" as const })));
+    if (m.ghost2) ghosts.push(...parseVoice(m.ghost2, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "yellow" as const })));
+    if (m.ghost3) ghosts.push(...parseVoice(m.ghost3, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "purple" as const })));
   });
   notes.sort((a, b) => a.start - b.start || a.midi - b.midi);
-  const midis = notes.map((n) => n.midi);
+  const midis = [...notes, ...ghosts].map((n) => n.midi);
   return {
     part,
     notes,
+    ghosts,
     rests,
     length: part.measures.length * mlen,
     mlen,

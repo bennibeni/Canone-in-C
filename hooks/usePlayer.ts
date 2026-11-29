@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { BuiltPart, Hand, ScoreNote } from "@/lib/score";
+import type { BuiltPart, GhostTone, Hand, ScoreNote } from "@/lib/score";
 import { getCtx, playClick, playNote, resumeAudio } from "@/lib/audio";
 
 export type Mode = "listen" | "wait";
@@ -17,6 +17,8 @@ export interface PlayerOptions {
   repeat: boolean;
   metronome: boolean;
   countIn: boolean;
+  /** suona anche le note «fantasma» dell'altra versione, per colore */
+  playGhosts?: Partial<Record<GhostTone, boolean>>;
   onFinish?: (r: FinishResult) => void;
 }
 
@@ -53,6 +55,8 @@ export function usePlayer(opts: PlayerOptions) {
   const [waitPos, setWaitPos] = useState<number | null>(null);
   const targetKey = useRef("");
   const [active, setActive] = useState<ScoreNote[]>([]);
+  const [ghosts, setGhosts] = useState<{ midi: number; tone: GhostTone }[]>([]);
+  const ghostKey = useRef("");
   const [measure, setMeasure] = useState(0);
   const [userKeys, setUserKeys] = useState<Map<number, KeyState>>(new Map());
 
@@ -120,6 +124,14 @@ export function usePlayer(opts: PlayerOptions) {
     if (key !== activeKey.current) {
       activeKey.current = key;
       setActive(act);
+    }
+    const gh = built.ghosts
+      .filter((n) => n.start <= pos + 1e-6 && pos < n.start + n.dur - 0.05)
+      .map((n) => ({ midi: n.midi, tone: n.tone ?? "pink" }));
+    const gk = gh.map((g) => g.midi + g.tone).join("|");
+    if (gk !== ghostKey.current) {
+      ghostKey.current = gk;
+      setGhosts(gh);
     }
     const m = Math.max(0, Math.min(built.part.measures.length - 1, Math.floor(pos / built.mlen)));
     if (m !== measureRef.current) {
@@ -193,6 +205,14 @@ export function usePlayer(opts: PlayerOptions) {
           if (!plays) continue;
           const when = anchorCtx.current + (n.start - anchorPos.current) / rate;
           playNote(n.midi, when, (n.dur / rate) * 0.97, n.hand === "L" ? 0.62 : 0.85);
+        }
+        const pg = o.current.playGhosts;
+        if (pg && Object.values(pg).some(Boolean)) {
+          for (const n of built.ghosts) {
+            if (n.start < from || n.start >= horizon || !pg[n.tone ?? "pink"]) continue;
+            const when = anchorCtx.current + (n.start - anchorPos.current) / rate;
+            playNote(n.midi, when, (n.dur / rate) * 0.97, 0.55);
+          }
         }
         if (metronome || from < start) {
           for (let b = Math.ceil(from / 4) * 4; b < horizon; b += 4) {
@@ -370,6 +390,7 @@ export function usePlayer(opts: PlayerOptions) {
     targets,
     waitPos,
     active,
+    ghosts,
     measure,
     userKeys,
     play,
