@@ -35,6 +35,7 @@ import { cocaine } from "./cocaine";
 import { tomAndJerryShow } from "./tom-and-jerry-show";
 import { nunMeScuccia } from "./nun-me-scuccia";
 import { nunMeScucciaSpartito } from "./nun-me-scuccia-spartito";
+import { thatsWhatYouThink } from "./thats-what-you-think";
 import { georgia } from "./georgia-on-my-mind";
 import { bodyAndSoul } from "./body-and-soul";
 import { fever } from "./fever";
@@ -55,7 +56,7 @@ const byTitle = (list: Song[]) => [...list].sort((x, y) => sortKey(x.title).loca
 export const STANDARDS: Song[] = byTitle([georgia, bodyAndSoul, fever, loverMan, summertime]);
 
 /** Brani ricostruiti da file MIDI (menu «Da MIDI») */
-export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfather, hallelujah, letItBe, lifeOnMars, noWomanNoCry, pinkPanther, ridersOnTheStorm, hotelCalifornia, knockinOnHeavensDoor, letsSpendTheNightTogether, smokeOnTheWater, stairwayToHeaven, cocaine, tomAndJerryShow, nunMeScuccia]);
+export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfather, hallelujah, letItBe, lifeOnMars, noWomanNoCry, pinkPanther, ridersOnTheStorm, hotelCalifornia, knockinOnHeavensDoor, letsSpendTheNightTogether, smokeOnTheWater, stairwayToHeaven, cocaine, tomAndJerryShow, nunMeScuccia, thatsWhatYouThink]);
 /** brani trascritti da uno spartito stampato */
 export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito]);
 
