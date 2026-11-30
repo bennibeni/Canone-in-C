@@ -36,6 +36,24 @@ import { tomAndJerryShow } from "./tom-and-jerry-show";
 import { nunMeScuccia } from "./nun-me-scuccia";
 import { nunMeScucciaSpartito } from "./nun-me-scuccia-spartito";
 import { thatsWhatYouThink } from "./thats-what-you-think";
+import { nineOClockBoogie } from "./nine-o-clock-boogie";
+import { furEliseBoogie } from "./fur-elise-boogie";
+import { stoLatBoogie } from "./sto-lat-boogie";
+import { footballingBlues } from "./footballing-blues";
+import { dlaczegoNie } from "./dlaczego-nie";
+import { backToArizona } from "./back-to-arizona";
+import { theEntertainer } from "./the-entertainer";
+import { mapleLeafRag } from "./maple-leaf-rag";
+import { romanticRumba } from "./romantic-rumba";
+import { secretX } from "./secret-x";
+import { cowboyBlues } from "./cowboy-blues";
+import { whiteClock } from "./white-clock";
+import { carouselle } from "./carouselle";
+import { lowDown } from "./low-down";
+import { buenosAiresNights } from "./buenos-aires-nights";
+import { mission } from "./mission";
+import { hardRockBoogie } from "./hard-rock-boogie";
+import { farewellRag } from "./farewell-rag";
 import { georgia } from "./georgia-on-my-mind";
 import { bodyAndSoul } from "./body-and-soul";
 import { fever } from "./fever";
@@ -53,6 +71,8 @@ const sortKey = (t: string) => t.replace(/^The\s+/i, "");
 const byTitle = (list: Song[]) => [...list].sort((x, y) => sortKey(x.title).localeCompare(sortKey(y.title), "it", { sensitivity: "base" }));
 
 /** Standards (menu «Standards») */
+/** sezione «Boogies & Blues» */
+export const BOOGIES: Song[] = byTitle([nineOClockBoogie, furEliseBoogie, stoLatBoogie, footballingBlues, dlaczegoNie, backToArizona, theEntertainer, mapleLeafRag, romanticRumba, secretX, cowboyBlues, whiteClock, carouselle, lowDown, buenosAiresNights, mission, hardRockBoogie, farewellRag]);
 export const STANDARDS: Song[] = byTitle([georgia, bodyAndSoul, fever, loverMan, summertime]);
 
 /** Brani ricostruiti da file MIDI (menu «Da MIDI») */
@@ -61,6 +81,6 @@ export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfa
 export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
-export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
+export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
 
 export const getSong = (slug: string) => SONGS.find((s) => s.slug === slug);

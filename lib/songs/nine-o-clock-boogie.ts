@@ -1,0 +1,70 @@
+// 9 o'clock boogie (D. Bruce) — trascritto dallo spartito (due pagine), Sol maggiore, 4/4, Moderato.
+// Destra: il tritono del blues (Fa – Si, Mi – Sib) e la melodia; sinistra: il basso del boogie per semiminime.
+// Diteggiature: quelle stampate nello spartito, le altre calcolate automaticamente.
+import type { Song } from "../score";
+
+export const nineOClockBoogie: Song = {
+  slug: "nine-o-clock-boogie",
+  title: "9 o'clock boogie",
+  composer: "D. Bruce",
+  collection: "boogies",
+  credit: "Trascritto dallo spartito; diteggiature dello spartito dove indicate, le altre ricavate automaticamente",
+  mode: "major",
+  videoKey: "G",
+  baseKey: "G",
+  progression: ["G7", "C7", "G7", "D", "G"],
+  progressionLabel: "il giro",
+  fullTips: [
+    "Tonalità: Sol maggiore, Moderato. Due parti: la prima sul giro del blues (Sol7 – Do7 – Sol7 – Re – Sol), la seconda con la melodia Sol – Mi – Re e il finale.",
+    "La sinistra è la chiave del boogie: quattro semiminime regolari per battuta (fondamentale, terza, quinta, sesta). Impara prima quella da sola, finché va da sé.",
+    "Nello spartito ci sono accenti (>) sugli accordi della destra, f all'inizio, mf alla seconda parte e ff sul finale: suona deciso, staccando bene gli accordi accentati.",
+  ],
+  parts: [
+    {
+      id: 1,
+      title: "Parte A",
+      subtitle: "Il tritono del blues",
+      focus: "Battute 1–11",
+      tempo: 90,
+      firstMeasure: 1,
+      tips: ["La destra suona Fa – Si sul Sol7 e Mi – Sib sul Do7: sono le due note che fanno il «suono di settima» (un tritono). Pollice sulla nota bassa, 4 su quella alta.", "La sinistra cammina sempre per semiminime: Sol – Si – Re – Mi sul Sol, Do – Mi – Sol – La sul Do, Re – Fa# – La – Si sul Re. È il basso del boogie: fondamentale, terza, quinta e sesta.", "Il Fa naturale (non Fa#) è la settima del Sol7: è quello che rende il brano un blues."],
+      measures: [
+      { chords: ["G7"], rh: "F4+B4:4 F4+B4:4 F4+B4:8", rf: "1/4 1/4 1/4", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G7"], rh: "F4+B4:2 F4+B4:2 r:4 r:2 G4:2 A4:2 G4:2", rf: "1/4 1/4 2 3 2", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G7"], rh: "F4+B4:2 F4+B4:2 F4+B4:2 F4+B4:2 B4:2 A4:2 G4:4", rf: "1/4 1/4 1/4 1/4 4 3 2", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G7"], rh: "F4:10 G4:2 A4:2 G4:2", rf: "1 2 3 2", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["C7"], rh: "E4+Bb4:4 E4+Bb4:4 E4+Bb4:8", rf: "1/4 1/4 1/4", lh: "C3:4 E3:4 G3:4 A3:4", lf: "5 3 2 1" },
+      { chords: ["C7"], rh: "E4+Bb4:2 E4+Bb4:2 r:4 r:2 G4:2 A4:2 G4:2", rf: "1/4 1/4 2 3 2", lh: "C3:4 E3:4 G3:4 A3:4", lf: "5 3 2 1" },
+      { chords: ["G7"], rh: "F4+B4:2 F4+B4:2 F4+B4:2 F4+B4:2 B4:2 A4:2 G4:4", rf: "1/4 1/4 1/4 1/4 4 3 2", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G7"], rh: "F4:12 r:4", rf: "1", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["D"], rh: "D5:2 C#5:2 D5:2 C#5:2 D5:4 E5:4", rf: "4 3 4 3 4 5", lh: "D3:4 F#3:4 A3:4 B3:4", lf: "5 3 2 1" },
+      { chords: ["D"], rh: "D5:2 D5:2 C5:4 B4:4 A4:4", rf: "4 4 3 2 1", lh: "D3:4 F#3:4 A3:4 B3:4", lf: "5 3 2 1" },
+      { chords: ["G"], rh: "G4:16", rf: "2", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      ],
+    },
+    {
+      id: 2,
+      title: "Parte B",
+      subtitle: "La melodia e il finale",
+      focus: "Battute 12–24",
+      tempo: 90,
+      firstMeasure: 12,
+      tips: ["Dopo la nota di Sol, la sinistra si ferma una battuta (solo il Sol) e la destra attacca la melodia Re – Mi – Re.", "Sol – Mi – Re, Sol – Mi – Re: la stessa figura due volte, in crescendo; poi due Si secchi e accentati (ff) e il Sol sforzato.", "Accordo finale Sol9 con il corona: Sol nel basso, Si – Re – La nella destra (il La è la nona)."],
+      measures: [
+      { chords: ["G"], rh: "r:4 D4:4 E4:4 D4:4", rf: "1 2 1", lh: "G2:4 r:12", lf: "5" },
+      { chords: ["G"], rh: "G4:4 E4:2 D4:2 G4:4 E4:2 D4:2", rf: "4 2 1 4 2 1", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G"], rh: "G4:4 E4:2 D4:2 G4:4 E4:2 D4:2", rf: "4 2 1 4 2 1", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G"], rh: "B4:2 B4:2 r:4 r:4 G4:4", rf: "5 5 3", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G"], rh: "G4:4 D4:4 E4:4 D4:4", rf: "3 1 2 1", lh: "G2:4 r:12", lf: "5" },
+      { chords: ["C"], rh: "G4:4 E4:2 D4:2 G4:4 E4:2 D4:2", rf: "4 2 1 4 2 1", lh: "C3:4 E3:4 G3:4 A3:4", lf: "5 3 2 1" },
+      { chords: ["C"], rh: "G4:4 E4:2 D4:2 G4:4 E4:2 D4:2", rf: "4 2 1 4 2 1", lh: "C3:4 E3:4 G3:4 A3:4", lf: "5 3 2 1" },
+      { chords: ["G"], rh: "B4:2 B4:2 r:4 r:4 G4:4", rf: "5 5 3", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G"], rh: "G4:4 D4:4 E4:4 D4:4", rf: "3 1 2 1", lh: "G2:4 r:12", lf: "5" },
+      { chords: ["D"], rh: "D5:2 C#5:2 D5:2 C#5:2 D5:4 E5:4", rf: "4 3 4 3 4 5", lh: "D3:4 F#3:4 A3:4 B3:4", lf: "5 3 2 1" },
+      { chords: ["D"], rh: "D5:2 D5:2 C5:4 B4:4 A4:4", rf: "4 4 3 2 1", lh: "D3:4 F#3:4 A3:4 B3:4", lf: "5 3 2 1" },
+      { chords: ["G"], rh: "G4:16", rf: "2", lh: "G2:4 B2:4 D3:4 E3:4", lf: "5 3 2 1" },
+      { chords: ["G9"], rh: "B3+D4+A4:16", rf: "1/2/5", lh: "G2:16", lf: "5" },
+      ],
+    },
+  ],
+};

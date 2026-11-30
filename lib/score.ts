@@ -167,7 +167,7 @@ export interface Song {
   /** diteggiatura ciclica della sinistra quando la battuta non ha `lf` */
   lhPattern?: number[];
   /** raccolta del menu: "facili" = sezione «Brani facili», "blues" = sezione «Blues», "standards" = sezione «Standards», "midi" = sezione «Da MIDI» (default: brani principali) */
-  collection?: "facili" | "blues" | "standards" | "midi" | "spartiti";
+  collection?: "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti";
   /** registrazione dell'esecuzione (percorso in /public), mostrata con un lettore audio */
   audio?: string;
   /** link esterni al brano (es. un'esecuzione su YouTube), mostrati sotto i riconoscimenti */

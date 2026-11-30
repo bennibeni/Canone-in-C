@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { songTitle, type Song } from "@/lib/score";
-import { MAIN_SONGS, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
+import { MAIN_SONGS, BOOGIES, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
 import { SALERNO } from "@/lib/songs/salerno";
 import { BLUES } from "@/lib/songs/blues";
 import { chordName } from "@/lib/notes";
 import { useHiddenSongs } from "@/hooks/useHiddenSongs";
 
 /** Menu dei brani: colonna verticale a sinistra su schermi larghi, riga orizzontale su telefono.
- *  Sezioni a fisarmonica: «Brani», «Brani facili» (Christian Salerno), «Blues», «Standards», «Da MIDI» e «Dagli spartiti».
+ *  Sezioni a fisarmonica: «Brani», «Brani facili» (Christian Salerno), «Blues», «Boogies & Blues», «Standards», «Da MIDI» e «Dagli spartiti».
  *  All'apertura è aperta la sezione del brano corrente; le sezioni aperte sono ricordate nel browser. */
-type SectionId = "brani" | "facili" | "blues" | "standards" | "midi" | "spartiti";
+type SectionId = "brani" | "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti";
 const STORE = "canone-in-do:menu-open";
 
 export function SongMenu({ current }: { current: string }) {
@@ -22,12 +22,13 @@ export function SongMenu({ current }: { current: string }) {
   const main = visible(MAIN_SONGS);
   const easy = visible(SALERNO);
   const blues = visible(BLUES);
+  const boogies = visible(BOOGIES);
   const standards = visible(STANDARDS);
   const midi = visible(FROM_MIDI);
   const scores = visible(FROM_SCORE);
 
   const sectionOf = (slug: string): SectionId =>
-    FROM_SCORE.some((x) => x.slug === slug) ? "spartiti" : FROM_MIDI.some((x) => x.slug === slug) ? "midi" : STANDARDS.some((x) => x.slug === slug) ? "standards" : BLUES.some((x) => x.slug === slug) ? "blues" : SALERNO.some((x) => x.slug === slug) ? "facili" : "brani";
+    FROM_SCORE.some((x) => x.slug === slug) ? "spartiti" : FROM_MIDI.some((x) => x.slug === slug) ? "midi" : STANDARDS.some((x) => x.slug === slug) ? "standards" : BOOGIES.some((x) => x.slug === slug) ? "boogies" : BLUES.some((x) => x.slug === slug) ? "blues" : SALERNO.some((x) => x.slug === slug) ? "facili" : "brani";
   const [open, setOpen] = useState<SectionId[]>(() => [sectionOf(current)]);
   // sezioni aperte salvate nel browser; quella del brano corrente si apre sempre
   useEffect(() => {
@@ -69,8 +70,8 @@ export function SongMenu({ current }: { current: string }) {
     );
   };
 
-  const section = (id: SectionId, label: string, list: Song[], extra = "") => {
-    if (list.length === 0) return null;
+  const section = (id: SectionId, label: string, list: Song[], extra = "", showEmpty = false) => {
+    if (list.length === 0 && !showEmpty) return null;
     const isOpen = open.includes(id);
     const hasCurrent = list.some((x) => x.slug === current);
     return (
@@ -87,7 +88,11 @@ export function SongMenu({ current }: { current: string }) {
           <span className="flex-1 text-left">{label}</span>
           <span className="normal-case tracking-normal font-normal text-slate-500">{list.length}</span>
         </button>
-        {isOpen && <div className="contents lg:flex lg:flex-col lg:gap-1 lg:mt-1">{list.map(item)}</div>}
+        {isOpen && (
+          <div className="contents lg:flex lg:flex-col lg:gap-1 lg:mt-1">
+            {list.length ? list.map(item) : <div className="shrink-0 px-3 py-2 text-xs text-slate-500">Nessun brano, per ora</div>}
+          </div>
+        )}
       </div>
     );
   };
@@ -98,6 +103,7 @@ export function SongMenu({ current }: { current: string }) {
         {section("brani", "Brani", main)}
         {section("facili", "Brani facili", easy, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("blues", "Blues", blues, "lg:border-t lg:border-slate-800 lg:mt-2")}
+        {section("boogies", "Boogies & Blues", boogies, "lg:border-t lg:border-slate-800 lg:mt-2", true)}
         {section("standards", "Standards", standards, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("midi", "Da MIDI", midi, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("spartiti", "Dagli spartiti", scores, "lg:border-t lg:border-slate-800 lg:mt-2")}
