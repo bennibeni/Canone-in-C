@@ -138,6 +138,9 @@ export interface Measure {
   /** seconda voce della mano sinistra */
   lh2?: string;
   lf2?: string;
+  /** versione alternativa della mano destra (es. una più semplice), scelta con la casella `Song.altLabel` */
+  rhAlt?: string;
+  rfAlt?: string;
 }
 
 export interface VideoDef {
@@ -196,7 +199,7 @@ export interface Song {
   /** diteggiatura ciclica della sinistra quando la battuta non ha `lf` */
   lhPattern?: number[];
   /** raccolta del menu: "facili" = sezione «Brani facili», "blues" = sezione «Blues», "standards" = sezione «Standards», "midi" = sezione «Da MIDI» (default: brani principali) */
-  collection?: "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti" | "riffs";
+  collection?: "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti" | "riffs" | "esercizi";
   /** «Triplet feel»: le crome scritte dritte si suonano lunga-corta (opzione «Swing», attiva di default) */
   swing?: boolean;
   /** registrazione dell'esecuzione (percorso in /public), mostrata con un lettore audio */
@@ -205,8 +208,21 @@ export interface Song {
   links?: { label: string; url: string }[];
   /** movimenti (semiminime) per battuta: 4 = 4/4 (default), 3 = 3/4 */
   beats?: number;
+  /** etichetta della casella che fa suonare `rhAlt`/`rfAlt` al posto di `rh`/`rf` nelle battute che li hanno */
+  altLabel?: string;
   fullTips: string[];
   parts: Part[];
+}
+
+/** il brano con la mano destra alternativa (`rhAlt`) al posto di quella principale, dove c'è */
+export function withAltRight(song: Song): Song {
+  return {
+    ...song,
+    parts: song.parts.map((p) => ({
+      ...p,
+      measures: p.measures.map((m) => (m.rhAlt !== undefined ? { ...m, rh: m.rhAlt, rf: m.rfAlt } : m)),
+    })),
+  };
 }
 
 const STEP: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

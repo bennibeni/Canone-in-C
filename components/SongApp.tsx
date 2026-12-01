@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { KEYS, buildFull, buildPart, keyTonic, relativeKey, songTitle, transposeChord, type Song } from "@/lib/score";
+import { KEYS, buildFull, buildPart, keyTonic, relativeKey, songTitle, transposeChord, withAltRight, type Song } from "@/lib/score";
 import { getSong } from "@/lib/songs";
 import { SongMenu } from "./SongMenu";
 import { SongPickerButton } from "./SongPicker";
@@ -32,10 +32,15 @@ export default function SongApp({ slug }: { slug: string }) {
   const key = KEYS.find((k) => k.id === keyId) ?? KEYS[0];
   // trasposizione dai dati (scritti in baseKey) alla tonalità scelta
   const tkey = useMemo(() => relativeKey(baseKey, key), [baseKey, key]);
+  // versione alternativa della mano destra (casella `song.altLabel`)
+  const [altRight, setAltRight] = useState(false);
+  useEffect(() => setAltRight(false), [song.slug]);
+  const src = useMemo(() => (altRight ? withAltRight(song) : song), [song, altRight]);
   const built = useMemo(
-    () => (partIdx < nParts ? buildPart(song, song.parts[partIdx], tkey) : buildFull(song, tkey)),
-    [song, nParts, partIdx, tkey]
+    () => (partIdx < nParts ? buildPart(src, src.parts[partIdx], tkey) : buildFull(src, tkey)),
+    [src, nParts, partIdx, tkey]
   );
+  const hasAltRight = !!song.altLabel && built.part.measures.some((m) => m.rhAlt !== undefined);
   const part = built.part;
 
   const [mode, setMode] = useState<Mode>("listen");
@@ -648,6 +653,7 @@ export default function SongApp({ slug }: { slug: string }) {
                 <Toggle label="Metronomo" value={metronome} onChange={setMetronome} />
                 <Toggle label="Battuta d'attacco" value={countIn} onChange={setCountIn} />
                 {song.swing && <Toggle label="Swing (terzine)" value={swing} onChange={setSwing} />}
+                {hasAltRight && <Toggle label={song.altLabel!} value={altRight} onChange={setAltRight} />}
                 {songTones.pink && (
                   <Toggle label="Note rosa" value={playGhosts.pink} onChange={(v) => setPlayGhosts((p) => ({ ...p, pink: v }))} />
                 )}
