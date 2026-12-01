@@ -1,5 +1,5 @@
 // Ed Baker, «Blues Riffs for Piano» (Cherry Lane, 1995) — esempio 9: Jimmy Yancey–Type Parallel 3rds.
-// Trascritto dal libro per uso personale. Note legate tra battute diverse: ribattute.
+// Trascritto dal libro per uso personale. Note legate: «_» dopo la nota (vedi lib/score.ts).
 import type { Song } from "../../score";
 
 export const r09_jimmy_yancey_parallel_3rds: Song = {

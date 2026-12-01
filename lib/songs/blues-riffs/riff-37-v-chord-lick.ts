@@ -1,5 +1,5 @@
 // Ed Baker, «Blues Riffs for Piano» (Cherry Lane, 1995) — esempio 37: V-Chord Lick.
-// Trascritto dal libro per uso personale. Note legate tra battute diverse: ribattute.
+// Trascritto dal libro per uso personale. Note legate: «_» dopo la nota (vedi lib/score.ts).
 import type { Song } from "../../score";
 
 export const r37_v_chord_lick: Song = {
@@ -24,8 +24,8 @@ export const r37_v_chord_lick: Song = {
       firstMeasure: 1,
       tips: ["Il Sol grave della prima terzina resta tenuto (seconda voce) mentre sopra il Mi♭ sale a Mi."],
       measures: [
-        { chords: ["G"], rh: "r:2 G4:2 [Eb5+G5 E5+G5 A4+F5+A5]:4 [G4+Eb5+G5:1 E5:1 Eb5:2 G4:2]:4 Gb4+Eb5+G5:2 F4+D5+F5:2", rf: "1 3/5 3/5 1/3/5 1/2/5 3 2 0 1/3/5 1/3/5", lh: "G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2 G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2", lf: "5/1 5/1 5/1 5/1 5/1 5/1 5/1 5/1", rh2: "r:4 [G4:2 r]:4 r:8", rf2: "1" },
-        { chords: ["G"], rh: "F4+D5+F5:2 G4:2 [Eb5+G5 E5+G5 A4+F5+A5]:4 [G4+G5:3 Eb5 D5 C5 G4:3]:4 F4+C5:2 Eb4~C4+E4+C5:2", rf: "1/3/5 1 3/5 3/5 1/3/5 1/5 3 3 2 1 2/5 1/2/5", lh: "G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2 G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2", lf: "5/1 5/1 5/1 5/1 5/1 5/1 5/1 5/1", rh2: "r:4 [G4:2 r]:4 r:8", rf2: "1" },
+        { chords: ["G"], rh: "r:2 G4:2 [Eb5+G5 E5+G5 A4+F5+A5]:4 [G4+Eb5+G5:1 E5:1 Eb5:2 G4:2]:4 Gb4+Eb5+G5:2 F4_+D5_+F5_:2", rf: "1 3/5 3/5 1/3/5 1/2/5 3 2 0 1/3/5 1/3/5", lh: "G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2 G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2", lf: "5/1 5/1 5/1 5/1 5/1 5/1 5/1 5/1", rh2: "r:4 G4:2 r:2 r:8", rf2: "1" },
+        { chords: ["G"], rh: "F4+D5+F5:2 G4:2 [Eb5+G5 E5+G5 A4+F5+A5]:4 [G4+G5:3 Eb5 D5 C5 G4:3]:4 F4+C5:2 Eb4~C4_+E4_+C5_:2", rf: "1/3/5 1 3/5 3/5 1/3/5 1/5 3 3 2 1 2/5 1/2/5", lh: "G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2 G2+D3:2 G2+D3:2 G2+E3:2 G2+E3:2", lf: "5/1 5/1 5/1 5/1 5/1 5/1 5/1 5/1", rh2: "r:4 G4:2 r:2 r:8", rf2: "1" },
       ],
     },
     {

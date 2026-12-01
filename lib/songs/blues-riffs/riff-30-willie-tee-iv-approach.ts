@@ -1,5 +1,5 @@
 // Ed Baker, «Blues Riffs for Piano» (Cherry Lane, 1995) — esempio 30: Willie Tee–Type IV Approach.
-// Trascritto dal libro per uso personale. Note legate tra battute diverse: ribattute.
+// Trascritto dal libro per uso personale. Note legate: «_» dopo la nota (vedi lib/score.ts).
 import type { Song } from "../../score";
 
 export const r30_willie_tee_iv_approach: Song = {
@@ -26,7 +26,7 @@ export const r30_willie_tee_iv_approach: Song = {
       measures: [
         { chords: ["C"], rh: "r:4 F4,Gb4~C4+G4:2 C5:2 [Gb4~C4+F4 Eb4 C4]:4 F4:2 Eb4:2", rf: "1/3 5 1/3 2 1 3 2", lh: "C2+G2:2 C2+G2:2 C2+A2:2 C2+A2:2 C2+G2:2 C2+G2:2 C2+A2:2 C2+A2:2" },
         { chords: ["C"], rh: "G3+Bb3+C4+E4:2 A3+C4+F4:2 A3+D#4+F#4:2 B3+E4+G4:4 C4+Eb4+G4:2 A3+D4+F4:2 G3+C4+E4:2", rf: "1/2/3/5 1/2/5 1/3/4 1/3/5 2/3/5 1/3/5 1/2/4", lh: "C2:2 D2:2 D#2:2 E2:6 C2:4" },
-        { chords: ["F"], rh: "[Ab3~F3+A3+F4:2 F3+Bb3+F4]:8 F3+B3+F4:2 F3+C4+F4:6", rf: "1/2/5 1/2/5 1/2/5 1/3/5", lh: "F2+C3:2 F2+C3:2 F2+D3:2 F2+D3:2 F2+C3:2 F2+C3:2 F2+D3:2 F2+D3:2" },
+        { chords: ["F"], rh: "Ab3~F3_+A3_+F4_:4 [F3+A3+F4:1 F3+Bb3+F4:2]:4 F3+B3+F4:2 F3+C4+F4:6", rf: "1/2/5 1/2/5 1/2/5 1/2/5 1/3/5", lh: "F2+C3:2 F2+C3:2 F2+D3:2 F2+D3:2 F2+C3:2 F2+C3:2 F2+D3:2 F2+D3:2" },
       ],
     },
   ],

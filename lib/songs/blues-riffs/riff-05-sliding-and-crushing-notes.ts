@@ -1,5 +1,5 @@
 // Ed Baker, «Blues Riffs for Piano» (Cherry Lane, 1995) — esempio 5: Sliding Notes And Crushing Notes.
-// Trascritto dal libro per uso personale. Note legate tra battute diverse: ribattute.
+// Trascritto dal libro per uso personale. Note legate: «_» dopo la nota (vedi lib/score.ts).
 import type { Song } from "../../score";
 
 export const r05_sliding_and_crushing_notes: Song = {

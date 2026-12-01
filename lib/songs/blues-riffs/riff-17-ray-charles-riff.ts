@@ -1,5 +1,5 @@
 // Ed Baker, «Blues Riffs for Piano» (Cherry Lane, 1995) — esempio 17: Ray Charles–Type Riff.
-// Trascritto dal libro per uso personale. Note legate tra battute diverse: ribattute.
+// Trascritto dal libro per uso personale. Note legate: «_» dopo la nota (vedi lib/score.ts).
 import type { Song } from "../../score";
 
 export const r17_ray_charles_riff: Song = {

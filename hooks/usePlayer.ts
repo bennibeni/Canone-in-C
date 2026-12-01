@@ -88,7 +88,7 @@ export function usePlayer(opts: PlayerOptions) {
   /** onset delle note che deve suonare l'utente (modalità attesa) */
   const userOnsets = useMemo(() => {
     const s = new Set<number>();
-    for (const n of built.notes) if (opts.practice[n.hand] && !n.grace) s.add(n.start);
+    for (const n of built.notes) if (opts.practice[n.hand] && !n.grace && !n.tied) s.add(n.start);
     return [...s].sort((a, b) => a - b);
   }, [built, opts.practice]);
   const userOnsetsRef = useRef(userOnsets);
@@ -108,7 +108,7 @@ export function usePlayer(opts: PlayerOptions) {
 
   const requiredAt = useCallback((t: number) => {
     const req = new Set<number>();
-    for (const n of o.current.built.notes) if (n.start === t && o.current.practice[n.hand] && !n.grace) req.add(n.midi);
+    for (const n of o.current.built.notes) if (n.start === t && o.current.practice[n.hand] && !n.grace && !n.tied) req.add(n.midi);
     return req;
   }, []);
 
@@ -230,6 +230,7 @@ export function usePlayer(opts: PlayerOptions) {
             playNote(n.midi, Math.max(at, getCtx().currentTime), g * 0.9, n.hand === "L" ? 0.5 : 0.7);
             continue;
           }
+          if (n.tied) continue; // continuazione di una nota legata: suona già la prima
           if (n.trem) {
             // tremolo: le note dell'accordo si alternano in biscrome
             const steps = Math.max(1, Math.round(n.dur / 0.5));
@@ -242,7 +243,7 @@ export function usePlayer(opts: PlayerOptions) {
             continue;
           }
           const when = anchorCtx.current + (W(n.start) - W(anchorPos.current)) / rate;
-          playNote(n.midi, when, ((W(n.start + n.dur) - W(n.start)) / rate) * 0.97, n.hand === "L" ? 0.62 : 0.85);
+          playNote(n.midi, when, ((W(n.start + (n.hold ?? n.dur)) - W(n.start)) / rate) * 0.97, n.hand === "L" ? 0.62 : 0.85);
         }
         const pg = o.current.playGhosts;
         if (pg && Object.values(pg).some(Boolean)) {
@@ -411,7 +412,7 @@ export function usePlayer(opts: PlayerOptions) {
     if (waiting.current) t = posRef.current;
     else if (nextTarget.current - posRef.current <= 2) t = nextTarget.current;
     else return;
-    const notes = o.current.built.notes.filter((n) => n.start === t && o.current.practice[n.hand] && !n.grace);
+    const notes = o.current.built.notes.filter((n) => n.start === t && o.current.practice[n.hand] && !n.grace && !n.tied);
     for (const n of notes) {
       playNote(n.midi, c.currentTime, (n.dur / sps()) * 0.97, n.hand === "L" ? 0.62 : 0.85);
       pressed.current.add(n.midi);

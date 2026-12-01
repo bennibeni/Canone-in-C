@@ -231,7 +231,7 @@ export default function SongApp({ slug }: { slug: string }) {
     () =>
       player.waitPos == null
         ? []
-        : built.notes.filter((n) => n.start === player.waitPos && practice[n.hand] && !n.grace).sort((a, b) => a.midi - b.midi),
+        : built.notes.filter((n) => n.start === player.waitPos && practice[n.hand] && !n.grace && !n.tied).sort((a, b) => a.midi - b.midi),
     [built, player.waitPos, practice]
   );
   const live = useMemo(() => {

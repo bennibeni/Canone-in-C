@@ -126,6 +126,9 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
       const firstExtra = 52 + nAcc * 10;
       const timeExtra = 26;
 
+      // legature tra note diverse ("_"), anche da una battuta all'altra: ultima nota aperta per mano, voce e altezza
+      type TieEnd = { sn: InstanceType<typeof StaveNote>; idx: number; row: number };
+      const openTies = new Map<string, TieEnd>();
       for (let r = 0; r < rows; r++) {
         const y = r * ROW_H;
         const ms = Array.from({ length: Math.min(perRow, total - r * perRow) }, (_, i) => r * perRow + i);
@@ -162,6 +165,7 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
 
           // note della battuta, raggruppate per attacco (accordi)
           // seconda voce (rh2/lh2): gambi in giù, la prima voce in su; pause della seconda voce invisibili
+          const tieNeeds: { from: TieEnd; sn: InstanceType<typeof StaveNote>; idx: number }[] = [];
           const hasV2 = (hand: Hand) => built.notes.some((n) => n.measure === m && n.hand === hand && n.voice === 2);
           const build = (hand: Hand, clef: "treble" | "bass", v: 1 | 2 = 1) => {
             const two = hasV2(hand);
@@ -198,6 +202,17 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
                 tied.push({ sn: mk(d), start: at });
                 at += d;
               }
+              // legature "_": chiude quelle aperte verso queste note, apre quelle che partono da qui
+              const lastSn = tied.length ? tied[tied.length - 1].sn : sn;
+              g.forEach((n, k) => {
+                const tk = `${hand}:${v}:${n.midi}`;
+                if (n.tied) {
+                  const from = openTies.get(tk);
+                  if (from) tieNeeds.push({ from, sn, idx: k });
+                  openTies.delete(tk);
+                }
+                if (n.tieNext) openTies.set(tk, { sn: lastSn, idx: k, row: r });
+              });
               // acciaccature prima della nota
               const gr = built.notes.filter((n) => n.grace && n.hand === hand && (n.voice ?? 1) === v && n.graceOf === g[0].start);
               if (gr.length) {
@@ -289,6 +304,15 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
           beams.forEach((b) => b.setContext(ctx).draw());
           [...rh.tuplets, ...lh.tuplets, ...(rh2?.tuplets ?? []), ...(lh2?.tuplets ?? [])].forEach((t) => t.setContext(ctx).draw());
           [...rh.ties, ...lh.ties, ...(rh2?.ties ?? []), ...(lh2?.ties ?? [])].forEach((t) => t.setContext(ctx).draw());
+          for (const t of tieNeeds) {
+            if (t.from.row === r) {
+              new StaveTie({ firstNote: t.from.sn, lastNote: t.sn, firstIndexes: [t.from.idx], lastIndexes: [t.idx] }).setContext(ctx).draw();
+            } else {
+              // a capo: mezza legatura in fondo alla riga precedente e una all'inizio di questa
+              new StaveTie({ firstNote: t.from.sn, lastNote: null, firstIndexes: [t.from.idx], lastIndexes: [t.from.idx] }).setContext(ctx).draw();
+              new StaveTie({ firstNote: null, lastNote: t.sn, firstIndexes: [t.idx], lastIndexes: [t.idx] }).setContext(ctx).draw();
+            }
+          }
 
           for (const { sn, key, tied } of [...rh.notes, ...lh.notes, ...(rh2?.notes ?? []), ...(lh2?.notes ?? [])]) {
             for (const x of [sn, ...tied.map((t) => t.sn)]) {

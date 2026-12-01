@@ -1,5 +1,5 @@
 // Ed Baker, «Blues Riffs for Piano» (Cherry Lane, 1995) — esempio 39: 12-Bar Cow Cow Boogie-Woogie Variation.
-// Trascritto dal libro per uso personale. Note legate tra battute diverse: ribattute.
+// Trascritto dal libro per uso personale. Note legate: «_» dopo la nota (vedi lib/score.ts).
 import type { Song } from "../../score";
 
 export const r39_12_bar_cow_cow_boogie_woogie_variation: Song = {
@@ -40,8 +40,8 @@ export const r39_12_bar_cow_cow_boogie_woogie_variation: Song = {
       measures: [
         { chords: ["F7"], rh: "r:2 B5~C6+F6:3 Bb5+D6:3 Ab5+C6:1 A5+C6:1 F5:2 Bb5+D6:2 C5:2", rf: "3/5 2/4 2/3 2/3 1 3/5 1", lh: "F1:2 F2:2 A1:2 A2:2 C2:2 C3:2 D2:2 D3:2" },
         { chords: ["F7"], rh: "Ab5+C6:1 A5+C6:1 F5:1 C5:1 Bb4+F5:2 Ab4+F5:2 A4+F5:2 A4+F5:2 G4+Eb5:2 F4+D5:2", rf: "3/5 3 2 1 2/5 2/5 2/0 2/5 1/4 1/4", lh: "Eb2:2 Eb3:2 D2:2 D3:2 C2:2 C3:2 A1:2 A2:2" },
-        { chords: ["C7"], rh: "Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1", rf: "3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5", lh: "C2:2 C3:2 Bb1:2 Bb2:2 A1:2 A2:2 G1:2 G2:2" },
-        { chords: ["C7"], rh: "E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1 G4:1 Eb5+G5:1 E5+G5:1", rf: "3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5", lh: "C2:2 C3:2 Bb1:2 Bb2:2 A1:2 A2:2 Ab1:2 Ab2:2" },
+        { chords: ["C7"], rh: "Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1", rf: "3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5", lh: "C2:2 C3:2 Bb1:2 Bb2:2 A1:2 A2:2 G1:2 G2:2" },
+        { chords: ["C7"], rh: "E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1 G4:1 Eb5+G5_:1 E5+G5:1", rf: "3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5 1 3/5 3/5", lh: "C2:2 C3:2 Bb1:2 Bb2:2 A1:2 A2:2 Ab1:2 Ab2:2" },
       ],
     },
     {

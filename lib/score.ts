@@ -10,6 +10,9 @@
 // Acciaccature: "Eb4~C4+E4+C5:4" = Mib piccolo suonato appena prima dell'accordo (insieme: "Eb4+Gb4~…",
 // una dopo l'altra: "A#3,B3~C4").
 // Tremolo: "E4+G4*:16" = le note dell'accordo si alternano velocemente (in biscrome) per tutta la durata.
+// Legatura: "_" dopo una nota ("Eb4+C5_:2" lega il Do, "G4_+Bb4_:2" tutte e due) = la nota continua nella
+// nota uguale che segue subito dopo (anche nella battuta successiva), che non viene ribattuta.
+// "E4+G4*_:16" = tremolo legato.
 
 export type Hand = "R" | "L";
 
@@ -32,6 +35,12 @@ export interface ScoreNote {
   voice?: 2;
   /** tremolo: la nota è la `i`-esima (dal basso) di `n` note che si alternano in biscrome */
   trem?: { i: number; n: number };
+  /** legata alla nota uguale che segue subito dopo (sintassi "_") */
+  tieNext?: boolean;
+  /** continuazione di una nota legata: non si suona né si attende */
+  tied?: boolean;
+  /** durata complessiva della nota con le sue continuazioni legate (solo sulla prima nota della catena) */
+  hold?: number;
   /** solo per le note «fantasma»: colore del tasto (rosa = `ghost`, giallo = `ghost2`, viola = `ghost3`) */
   tone?: GhostTone;
 }
@@ -323,15 +332,24 @@ function parseVoice(
         }
       });
     }
-    const isTrem = main.endsWith("*");
-    if (isTrem) main = main.slice(0, -1);
-    const ps = main.split("+");
+    // "*_" in fondo: tremolo legato (tutte le note); "*": tremolo
+    let isTrem = false;
+    let isTie = false;
+    if (main.endsWith("*_")) {
+      isTrem = isTie = true;
+      main = main.slice(0, -2);
+    } else if (main.endsWith("*")) {
+      isTrem = true;
+      main = main.slice(0, -1);
+    }
+    const tieOne = main.split("+").map((p) => p.endsWith("_"));
+    const ps = main.split("+").map((p) => p.replace(/_$/, ""));
     const order = isTrem ? ps.map((p) => noteToMidi(transposeSpelled(p, key))).map((m, j, a) => a.filter((x) => x < m).length) : [];
     ps.forEach((p, j) => {
       const label = transposeSpelled(p, key);
       // senza dita per l'accordo: nella sinistra la nota acuta va al pollice
       const f = fs[j] ?? (j > 0 && hand === "L" && fs.length < 2 ? 1 : undefined);
-      out.push({ midi: noteToMidi(label), start, dur, hand, measure, label, finger: f || undefined, tuplet: tok.tuplet, ...(voice ? { voice } : {}), ...(isTrem ? { trem: { i: order[j], n: ps.length } } : {}) });
+      out.push({ midi: noteToMidi(label), start, dur, hand, measure, label, finger: f || undefined, tuplet: tok.tuplet, ...(voice ? { voice } : {}), ...(isTrem ? { trem: { i: order[j], n: ps.length } } : {}), ...(isTie || tieOne[j] ? { tieNext: true } : {}) });
     });
     t += tok.ticks;
     k++;
@@ -375,6 +393,28 @@ const measureLabels = (p: Part, inPiece = false) => {
   return p.measures.map((_, i) => (p.pickup ? (i === 0 ? "Levare" : String(i + first - 1)) : String(i + first)));
 };
 
+/** collega le note con "_" alla nota uguale che le segue subito dopo e calcola la durata tenuta */
+function linkTies(notes: ScoreNote[]) {
+  const next = new Map<ScoreNote, ScoreNote>();
+  for (const n of notes) {
+    if (!n.tieNext || n.grace) continue;
+    const end = n.start + n.dur;
+    const c = notes.find((x) => !x.grace && x !== n && x.hand === n.hand && x.midi === n.midi && Math.abs(x.start - end) < 1e-6);
+    if (c) {
+      c.tied = true;
+      next.set(n, c);
+    } else {
+      console.warn(`Battuta ${n.measure + 1} (${n.hand}): legatura di ${n.label} senza nota dopo`);
+    }
+  }
+  for (const n of notes) {
+    if (n.tied || !next.has(n)) continue;
+    let hold = n.dur;
+    for (let c = next.get(n); c; c = next.get(c)) hold += c.dur;
+    n.hold = hold;
+  }
+}
+
 export function buildPart(
   song: Song,
   source: Part,
@@ -402,6 +442,7 @@ export function buildPart(
     if (m.ghost3) ghosts.push(...parseVoice(m.ghost3, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "purple" as const })));
   });
   notes.sort((a, b) => a.start - b.start || a.midi - b.midi);
+  linkTies(notes);
   const midis = [...notes, ...ghosts].map((n) => n.midi);
   return {
     part,
