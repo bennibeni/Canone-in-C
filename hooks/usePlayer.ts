@@ -19,6 +19,8 @@ export interface PlayerOptions {
   countIn: boolean;
   /** suona anche le note «fantasma» dell'altra versione, per colore */
   playGhosts?: Partial<Record<GhostTone, boolean>>;
+  /** «Triplet feel»: le crome in levare arrivano a 2/3 del movimento (lunga-corta) */
+  swing?: boolean;
   onFinish?: (r: FinishResult) => void;
 }
 
@@ -32,6 +34,21 @@ export interface FinishResult {
 export type KeyState = "ok" | "bad" | "down";
 
 const LOOKAHEAD = 0.15; // secondi
+
+/** swing: posizione scritta (sedicesimi) → posizione suonata. Crome dritte → lunga-corta (2:1);
+ *  le posizioni non intere (terzine) restano dove sono. */
+export function swingPos(p: number) {
+  const b = Math.floor(p / 4);
+  const f = p - b * 4;
+  if (Math.abs(f - Math.round(f)) > 1e-6) return p;
+  return b * 4 + (f <= 2 ? (f * 4) / 3 : 8 / 3 + ((f - 2) * 2) / 3);
+}
+/** inverso (continuo) di swingPos, per la posizione mostrata */
+export function unswingPos(r: number) {
+  const b = Math.floor(r / 4);
+  const f = r - b * 4;
+  return b * 4 + (f <= 8 / 3 ? (f * 3) / 4 : 2 + ((f - 8 / 3) * 3) / 2);
+}
 
 export function usePlayer(opts: PlayerOptions) {
   const o = useRef(opts);
@@ -71,7 +88,7 @@ export function usePlayer(opts: PlayerOptions) {
   /** onset delle note che deve suonare l'utente (modalità attesa) */
   const userOnsets = useMemo(() => {
     const s = new Set<number>();
-    for (const n of built.notes) if (opts.practice[n.hand]) s.add(n.start);
+    for (const n of built.notes) if (opts.practice[n.hand] && !n.grace) s.add(n.start);
     return [...s].sort((a, b) => a - b);
   }, [built, opts.practice]);
   const userOnsetsRef = useRef(userOnsets);
@@ -91,7 +108,7 @@ export function usePlayer(opts: PlayerOptions) {
 
   const requiredAt = useCallback((t: number) => {
     const req = new Set<number>();
-    for (const n of o.current.built.notes) if (n.start === t && o.current.practice[n.hand]) req.add(n.midi);
+    for (const n of o.current.built.notes) if (n.start === t && o.current.practice[n.hand] && !n.grace) req.add(n.midi);
     return req;
   }, []);
 
@@ -157,7 +174,10 @@ export function usePlayer(opts: PlayerOptions) {
     const { mode, built, practice, metronome, repeat, loop } = o.current;
     const [start, end] = bounds();
 
-    let pos = waiting.current ? posRef.current : anchorPos.current + (now - anchorCtx.current) * rate;
+    const sw = !!o.current.swing;
+    const W = (p: number) => (sw ? swingPos(p) : p);
+    const U = (r: number) => (sw ? unswingPos(r) : r);
+    let pos = waiting.current ? posRef.current : U(W(anchorPos.current) + (now - anchorCtx.current) * rate);
 
     // modalità attesa: fermati sul prossimo gruppo di note dell'utente
     if (mode === "wait" && !waiting.current && pos >= nextTarget.current) {
@@ -194,7 +214,7 @@ export function usePlayer(opts: PlayerOptions) {
 
     // scheduling audio
     if (!waiting.current) {
-      let horizon = pos + LOOKAHEAD * rate;
+      let horizon = U(W(pos) + LOOKAHEAD * rate);
       if (mode === "wait") horizon = Math.min(horizon, nextTarget.current);
       horizon = Math.min(horizon, end);
       const from = scheduledUpTo.current;
@@ -203,21 +223,39 @@ export function usePlayer(opts: PlayerOptions) {
           if (n.start < from || n.start >= horizon) continue;
           const plays = mode === "wait" ? !practice[n.hand] : true;
           if (!plays) continue;
-          const when = anchorCtx.current + (n.start - anchorPos.current) / rate;
-          playNote(n.midi, when, (n.dur / rate) * 0.97, n.hand === "L" ? 0.62 : 0.85);
+          if (n.grace) {
+            // acciaccatura: un attimo prima della nota principale (anche con lo swing)
+            const g = Math.min(0.07, 0.5 / rate);
+            const at = anchorCtx.current + (W(n.graceOf ?? n.start) - W(anchorPos.current)) / rate - g * (n.graceN ?? 1);
+            playNote(n.midi, Math.max(at, getCtx().currentTime), g * 0.9, n.hand === "L" ? 0.5 : 0.7);
+            continue;
+          }
+          if (n.trem) {
+            // tremolo: le note dell'accordo si alternano in biscrome
+            const steps = Math.max(1, Math.round(n.dur / 0.5));
+            const a = W(n.start);
+            const st = (W(n.start + n.dur) - a) / steps;
+            for (let k = n.trem.i; k < steps; k += n.trem.n) {
+              const w = anchorCtx.current + (a + k * st - W(anchorPos.current)) / rate;
+              playNote(n.midi, w, (st / rate) * 0.95, n.hand === "L" ? 0.5 : 0.7);
+            }
+            continue;
+          }
+          const when = anchorCtx.current + (W(n.start) - W(anchorPos.current)) / rate;
+          playNote(n.midi, when, ((W(n.start + n.dur) - W(n.start)) / rate) * 0.97, n.hand === "L" ? 0.62 : 0.85);
         }
         const pg = o.current.playGhosts;
         if (pg && Object.values(pg).some(Boolean)) {
           for (const n of built.ghosts) {
             if (n.start < from || n.start >= horizon || !pg[n.tone ?? "pink"]) continue;
-            const when = anchorCtx.current + (n.start - anchorPos.current) / rate;
-            playNote(n.midi, when, (n.dur / rate) * 0.97, 0.55);
+            const when = anchorCtx.current + (W(n.start) - W(anchorPos.current)) / rate;
+            playNote(n.midi, when, ((W(n.start + n.dur) - W(n.start)) / rate) * 0.97, 0.55);
           }
         }
         if (metronome || from < start) {
           for (let b = Math.ceil(from / 4) * 4; b < horizon; b += 4) {
             if (!metronome && b >= start) break;
-            const when = anchorCtx.current + (b - anchorPos.current) / rate;
+            const when = anchorCtx.current + (W(b) - W(anchorPos.current)) / rate;
             const ml = o.current.built.mlen;
             playClick(when, ((b % ml) + ml) % ml === 0);
           }
@@ -373,7 +411,7 @@ export function usePlayer(opts: PlayerOptions) {
     if (waiting.current) t = posRef.current;
     else if (nextTarget.current - posRef.current <= 2) t = nextTarget.current;
     else return;
-    const notes = o.current.built.notes.filter((n) => n.start === t && o.current.practice[n.hand]);
+    const notes = o.current.built.notes.filter((n) => n.start === t && o.current.practice[n.hand] && !n.grace);
     for (const n of notes) {
       playNote(n.midi, c.currentTime, (n.dur / sps()) * 0.97, n.hand === "L" ? 0.62 : 0.85);
       pressed.current.add(n.midi);

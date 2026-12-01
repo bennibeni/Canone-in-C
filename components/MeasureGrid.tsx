@@ -95,7 +95,7 @@ function Row({
 
 export function MeasureGrid({ built, measure, loop, sys, labelMode, live, onSelect, showParts, dense, range }: Props) {
   const partOf = (m: number) => built.partStarts.filter((s) => s <= m).length;
-  const byMeasure = built.part.measures.map((_, i) => built.notes.filter((n) => n.measure === i));
+  const byMeasure = built.part.measures.map((_, i) => built.notes.filter((n) => n.measure === i && !n.grace));
   return (
     <div className={`grid gap-2 ${dense ? "grid-cols-1 md:grid-cols-2" : "grid-cols-2 md:grid-cols-4"}`}>
       {built.part.measures.map((m, i) => {
@@ -125,8 +125,21 @@ export function MeasureGrid({ built, measure, loop, sys, labelMode, live, onSele
               </span>
             </div>
             <div className="space-y-1">
-              <Row notes={notes.filter((n) => n.hand === "R")} rests={built.rests.filter((r) => r.measure === i && r.hand === "R")} hand="R" sys={sys} labelMode={labelMode} live={live} />
-              <Row notes={notes.filter((n) => n.hand === "L")} rests={built.rests.filter((r) => r.measure === i && r.hand === "L")} hand="L" sys={sys} labelMode={labelMode} live={live} />
+              {(["R", "L"] as Hand[]).flatMap((h) =>
+                ([1, 2] as const)
+                  .filter((v) => v === 1 || notes.some((n) => n.hand === h && n.voice === 2))
+                  .map((v) => (
+                    <Row
+                      key={h + v}
+                      notes={notes.filter((n) => n.hand === h && (n.voice ?? 1) === v)}
+                      rests={built.rests.filter((r) => r.measure === i && r.hand === h && (r.voice ?? 1) === v)}
+                      hand={h}
+                      sys={sys}
+                      labelMode={labelMode}
+                      live={live}
+                    />
+                  ))
+              )}
             </div>
           </button>
         );

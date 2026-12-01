@@ -7,6 +7,9 @@
 // Gruppi irregolari (terzine…): "[A4 B4 C#5]:4" = tre note uguali nello spazio di 4 sedicesimi (una semiminima).
 // Dentro le parentesi ogni nota può avere un peso relativo ("[A4:2 B4]:4" = semiminima + croma di terzina)
 // e ci possono essere pause ("[r A4 B4]:4").
+// Acciaccature: "Eb4~C4+E4+C5:4" = Mib piccolo suonato appena prima dell'accordo (insieme: "Eb4+Gb4~…",
+// una dopo l'altra: "A#3,B3~C4").
+// Tremolo: "E4+G4*:16" = le note dell'accordo si alternano velocemente (in biscrome) per tutta la durata.
 
 export type Hand = "R" | "L";
 
@@ -20,6 +23,15 @@ export interface ScoreNote {
   finger?: number; // diteggiatura (1 = pollice … 5 = mignolo)
   /** gruppo irregolare (terzina…) a cui appartiene la nota */
   tuplet?: TupletInfo;
+  /** acciaccatura: nota brevissima suonata appena prima di `graceOf` (l'attacco della nota principale) */
+  grace?: boolean;
+  graceOf?: number;
+  /** posizione dell'acciaccatura contando dalla nota principale (1 = l'ultima, subito prima) */
+  graceN?: number;
+  /** seconda voce della stessa mano (`rh2`/`lh2`): una nota tenuta mentre l'altra voce si muove */
+  voice?: 2;
+  /** tremolo: la nota è la `i`-esima (dal basso) di `n` note che si alternano in biscrome */
+  trem?: { i: number; n: number };
   /** solo per le note «fantasma»: colore del tasto (rosa = `ghost`, giallo = `ghost2`, viola = `ghost3`) */
   tone?: GhostTone;
 }
@@ -43,11 +55,12 @@ export interface ScoreRest {
   hand: Hand;
   measure: number;
   tuplet?: TupletInfo;
+  voice?: 2;
 }
 
 /** Il tempo si conta in unità intere di 1/TICK di sedicesimo e si divide solo alla fine: così le note delle
  *  terzine che cadono nello stesso istante (anche in mani diverse) hanno esattamente lo stesso valore. */
-const TICK = 60;
+const TICK = 180;
 const ticksToSixteenths = (t: number) => t / TICK;
 
 interface Token {
@@ -109,6 +122,13 @@ export interface Measure {
   ghost2?: string;
   /** terza serie di note, mostrate in viola (stessa sintassi di `ghost`) */
   ghost3?: string;
+  /** seconda voce della mano destra (stessa sintassi di `rh`, con le pause che completano la battuta):
+   *  serve quando la mano tiene una nota mentre le altre dita si muovono */
+  rh2?: string;
+  rf2?: string;
+  /** seconda voce della mano sinistra */
+  lh2?: string;
+  lf2?: string;
 }
 
 export interface VideoDef {
@@ -167,7 +187,9 @@ export interface Song {
   /** diteggiatura ciclica della sinistra quando la battuta non ha `lf` */
   lhPattern?: number[];
   /** raccolta del menu: "facili" = sezione «Brani facili», "blues" = sezione «Blues», "standards" = sezione «Standards», "midi" = sezione «Da MIDI» (default: brani principali) */
-  collection?: "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti";
+  collection?: "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti" | "riffs";
+  /** «Triplet feel»: le crome scritte dritte si suonano lunga-corta (opzione «Swing», attiva di default) */
+  swing?: boolean;
   /** registrazione dell'esecuzione (percorso in /public), mostrata con un lettore audio */
   audio?: string;
   /** link esterni al brano (es. un'esecuzione su YouTube), mostrati sotto i riconoscimenti */
@@ -271,27 +293,45 @@ function parseVoice(
   pattern: number[] | undefined,
   key: KeyDef,
   rests: ScoreRest[],
-  mlen = 16
+  mlen = 16,
+  voice?: 2
 ): ScoreNote[] {
   const out: ScoreNote[] = [];
-  const where = `Battuta ${measure + 1} (${hand})`;
+  const where = `Battuta ${measure + 1} (${hand}${voice ?? ""})`;
   let t = offset * TICK; // in tick
   let k = 0; // indice tra le note (pause escluse)
   for (const tok of tokenize(src, defDur, where)) {
     const start = ticksToSixteenths(t);
     const dur = ticksToSixteenths(tok.ticks);
     if (tok.pitches === "r") {
-      rests.push({ start, dur, hand, measure, tuplet: tok.tuplet });
+      rests.push({ start, dur, hand, measure, tuplet: tok.tuplet, ...(voice ? { voice } : {}) });
       t += tok.ticks;
       continue;
     }
     // un dito per nota; negli accordi le dita si separano con "/" (es. "5/3/1" per Mi+Sol#+Si)
     const fs = fingers ? fingers[k] ?? [] : pattern ? [pattern[k % pattern.length]] : [];
-    tok.pitches.split("+").forEach((p, j) => {
+    let main = tok.pitches;
+    if (main.includes("~")) {
+      const [gr, rest] = main.split("~");
+      main = rest;
+      const seq = gr.split(",");
+      seq.forEach((step, si) => {
+        const graceN = seq.length - si;
+        for (const p of step.split("+")) {
+          const label = transposeSpelled(p, key);
+          out.push({ midi: noteToMidi(label), start: Math.max(0, start - 0.25 * graceN), dur: 0.25, hand, measure, label, grace: true, graceOf: start, graceN, ...(voice ? { voice } : {}) });
+        }
+      });
+    }
+    const isTrem = main.endsWith("*");
+    if (isTrem) main = main.slice(0, -1);
+    const ps = main.split("+");
+    const order = isTrem ? ps.map((p) => noteToMidi(transposeSpelled(p, key))).map((m, j, a) => a.filter((x) => x < m).length) : [];
+    ps.forEach((p, j) => {
       const label = transposeSpelled(p, key);
       // senza dita per l'accordo: nella sinistra la nota acuta va al pollice
       const f = fs[j] ?? (j > 0 && hand === "L" && fs.length < 2 ? 1 : undefined);
-      out.push({ midi: noteToMidi(label), start, dur, hand, measure, label, finger: f || undefined, tuplet: tok.tuplet });
+      out.push({ midi: noteToMidi(label), start, dur, hand, measure, label, finger: f || undefined, tuplet: tok.tuplet, ...(voice ? { voice } : {}), ...(isTrem ? { trem: { i: order[j], n: ps.length } } : {}) });
     });
     t += tok.ticks;
     k++;
@@ -355,6 +395,8 @@ export function buildPart(
   source.measures.forEach((m, i) => {
     notes.push(...parseVoice(m.rh, "R", i, i * mlen, 4, nums(m.rf), undefined, key, rests, mlen));
     notes.push(...parseVoice(m.lh, "L", i, i * mlen, 2, nums(m.lf), song.lhPattern, key, rests, mlen));
+    if (m.rh2) notes.push(...parseVoice(m.rh2, "R", i, i * mlen, 4, nums(m.rf2), undefined, key, rests, mlen, 2));
+    if (m.lh2) notes.push(...parseVoice(m.lh2, "L", i, i * mlen, 2, nums(m.lf2), undefined, key, rests, mlen, 2));
     if (m.ghost) ghosts.push(...parseVoice(m.ghost, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "pink" as const })));
     if (m.ghost2) ghosts.push(...parseVoice(m.ghost2, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "yellow" as const })));
     if (m.ghost3) ghosts.push(...parseVoice(m.ghost3, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "purple" as const })));

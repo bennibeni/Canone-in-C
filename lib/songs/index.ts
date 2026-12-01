@@ -61,6 +61,7 @@ import { loverMan } from "./lover-man";
 import { summertime } from "./summertime";
 import { SALERNO } from "./salerno";
 import { BLUES } from "./blues";
+import { RIFFS } from "./blues-riffs";
 
 /** Elenco dei brani (ordine del menu). Per aggiungerne uno: crea il file in lib/songs e mettilo qui. */
 /** Brani principali (menu «Brani») */
@@ -77,10 +78,12 @@ export const STANDARDS: Song[] = byTitle([georgia, bodyAndSoul, fever, loverMan,
 
 /** Brani ricostruiti da file MIDI (menu «Da MIDI») */
 export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfather, hallelujah, letItBe, lifeOnMars, noWomanNoCry, pinkPanther, ridersOnTheStorm, hotelCalifornia, knockinOnHeavensDoor, letsSpendTheNightTogether, smokeOnTheWater, stairwayToHeaven, cocaine, tomAndJerryShow, nunMeScuccia, thatsWhatYouThink]);
+/** «Blues Riffs» (Ed Baker): gli esempi del libro, nell'ordine del libro */
+export { RIFFS };
 /** brani trascritti da uno spartito stampato */
 export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
-export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
+export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
 
 export const getSong = (slug: string) => SONGS.find((s) => s.slug === slug);

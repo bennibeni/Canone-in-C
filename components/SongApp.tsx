@@ -86,7 +86,7 @@ export default function SongApp({ slug }: { slug: string }) {
 
   useEffect(() => {
     setLoop(null);
-    setZoom(built.notes.some((n) => n.dur < 2) ? 22 : 13);
+    setZoom(built.notes.some((n) => n.dur < 2 && !n.grace) ? 22 : 13);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partIdx]);
 
@@ -98,7 +98,9 @@ export default function SongApp({ slug }: { slug: string }) {
     []
   );
 
-  const player = usePlayer({ built, tempo, mode, practice, loop, repeat, metronome, countIn, playGhosts, onFinish });
+  const [swing, setSwing] = useState(!!song.swing);
+  useEffect(() => setSwing(!!song.swing), [song.swing]);
+  const player = usePlayer({ built, tempo, mode, practice, loop, repeat, metronome, countIn, playGhosts, swing, onFinish });
   const { playing, pause, seek, userPress, userRelease, pressTargets } = player;
 
   // suono: sintetizzato o campioni .wav del pianoforte (scelta ricordata nel browser)
@@ -198,7 +200,7 @@ export default function SongApp({ slug }: { slug: string }) {
   const partRange: [number, number] = isFull
     ? [starts[gridPart], starts[gridPart + 1] ?? built.part.measures.length]
     : [0, built.part.measures.length];
-  const hasSixteenths = (a: number, b: number) => built.notes.some((n) => n.dur < 2 && n.measure >= a && n.measure < b);
+  const hasSixteenths = (a: number, b: number) => built.notes.some((n) => n.dur < 2 && !n.grace && n.measure >= a && n.measure < b);
   const pages: [number, number][] = [];
   for (let m = partRange[0]; m < partRange[1]; ) {
     const end8 = Math.min(partRange[1], m + 8);
@@ -229,7 +231,7 @@ export default function SongApp({ slug }: { slug: string }) {
     () =>
       player.waitPos == null
         ? []
-        : built.notes.filter((n) => n.start === player.waitPos && practice[n.hand]).sort((a, b) => a.midi - b.midi),
+        : built.notes.filter((n) => n.start === player.waitPos && practice[n.hand] && !n.grace).sort((a, b) => a.midi - b.midi),
     [built, player.waitPos, practice]
   );
   const live = useMemo(() => {
@@ -645,6 +647,7 @@ export default function SongApp({ slug }: { slug: string }) {
               <div className="grid grid-cols-2 gap-2">
                 <Toggle label="Metronomo" value={metronome} onChange={setMetronome} />
                 <Toggle label="Battuta d'attacco" value={countIn} onChange={setCountIn} />
+                {song.swing && <Toggle label="Swing (terzine)" value={swing} onChange={setSwing} />}
                 {songTones.pink && (
                   <Toggle label="Note rosa" value={playGhosts.pink} onChange={(v) => setPlayGhosts((p) => ({ ...p, pink: v }))} />
                 )}

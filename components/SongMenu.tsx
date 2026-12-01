@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { songTitle, type Song } from "@/lib/score";
-import { MAIN_SONGS, BOOGIES, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
+import { MAIN_SONGS, BOOGIES, RIFFS, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
 import { SALERNO } from "@/lib/songs/salerno";
 import { BLUES } from "@/lib/songs/blues";
 import { chordName } from "@/lib/notes";
 import { useHiddenSongs } from "@/hooks/useHiddenSongs";
 
 /** Menu dei brani: colonna verticale a sinistra su schermi larghi, riga orizzontale su telefono.
- *  Sezioni a fisarmonica: «Brani», «Brani facili» (Christian Salerno), «Blues», «Boogies & Blues», «Standards», «Da MIDI» e «Dagli spartiti».
+ *  Sezioni a fisarmonica: «Brani», «Brani facili» (Christian Salerno), «Blues», «Boogies & Blues», «Blues Riffs», «Standards», «Da MIDI» e «Dagli spartiti».
  *  All'apertura è aperta la sezione del brano corrente; le sezioni aperte sono ricordate nel browser. */
-type SectionId = "brani" | "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti";
+type SectionId = "brani" | "facili" | "blues" | "boogies" | "riffs" | "standards" | "midi" | "spartiti";
 const STORE = "canone-in-do:menu-open";
 
 export function SongMenu({ current }: { current: string }) {
@@ -23,12 +23,13 @@ export function SongMenu({ current }: { current: string }) {
   const easy = visible(SALERNO);
   const blues = visible(BLUES);
   const boogies = visible(BOOGIES);
+  const riffs = visible(RIFFS);
   const standards = visible(STANDARDS);
   const midi = visible(FROM_MIDI);
   const scores = visible(FROM_SCORE);
 
   const sectionOf = (slug: string): SectionId =>
-    FROM_SCORE.some((x) => x.slug === slug) ? "spartiti" : FROM_MIDI.some((x) => x.slug === slug) ? "midi" : STANDARDS.some((x) => x.slug === slug) ? "standards" : BOOGIES.some((x) => x.slug === slug) ? "boogies" : BLUES.some((x) => x.slug === slug) ? "blues" : SALERNO.some((x) => x.slug === slug) ? "facili" : "brani";
+    FROM_SCORE.some((x) => x.slug === slug) ? "spartiti" : FROM_MIDI.some((x) => x.slug === slug) ? "midi" : STANDARDS.some((x) => x.slug === slug) ? "standards" : RIFFS.some((x) => x.slug === slug) ? "riffs" : BOOGIES.some((x) => x.slug === slug) ? "boogies" : BLUES.some((x) => x.slug === slug) ? "blues" : SALERNO.some((x) => x.slug === slug) ? "facili" : "brani";
   const [open, setOpen] = useState<SectionId[]>(() => [sectionOf(current)]);
   // sezioni aperte salvate nel browser; quella del brano corrente si apre sempre
   useEffect(() => {
@@ -104,6 +105,7 @@ export function SongMenu({ current }: { current: string }) {
         {section("facili", "Brani facili", easy, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("blues", "Blues", blues, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("boogies", "Boogies & Blues", boogies, "lg:border-t lg:border-slate-800 lg:mt-2", true)}
+        {section("riffs", "Blues Riffs", riffs, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("standards", "Standards", standards, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("midi", "Da MIDI", midi, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("spartiti", "Dagli spartiti", scores, "lg:border-t lg:border-slate-800 lg:mt-2")}

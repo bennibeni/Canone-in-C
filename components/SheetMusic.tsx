@@ -30,6 +30,31 @@ const LEFT = 14;
 /** durata da disegnare: per le note dei gruppi irregolari quella scritta (la croma della terzina), non quella reale */
 const writtenDur = (n: { dur: number; tuplet?: { written: number } }) => (n.tuplet ? n.tuplet.written : n.dur);
 
+/** una durata senza figura unica (es. 10 = croma + minima) si scrive come note legate:
+ *  prima fino al movimento successivo, poi le figure più lunghe possibili */
+const tiedPieces = (start: number, dur: number): number[] => {
+  const off = ((start % 4) + 4) % 4;
+  const crosses = off > 0 && off + dur > 4;
+  // figura unica se esiste, salvo le note che attraversano il movimento partendo da una semicroma dispari o puntate
+  if (VF_DUR[dur] && !(crosses && (off % 2 === 1 || dur === 3))) return [dur];
+  const vals = [16, 12, 8, 6, 4, 3, 2, 1];
+  const out: number[] = [];
+  let pos = start;
+  let left = dur;
+  const toBeat = (4 - (((pos % 4) + 4) % 4)) % 4;
+  if (toBeat && toBeat < left && Number.isInteger(toBeat)) {
+    out.push(toBeat);
+    pos += toBeat;
+    left -= toBeat;
+  }
+  while (left > 0) {
+    const v = vals.find((x) => x <= left + 1e-9) ?? left;
+    out.push(v);
+    left -= v;
+  }
+  return out;
+};
+
 /** "F#5" → "f#/5" */
 const vfKey = (label: string) => {
   const m = /^([A-G])(##|#|bb|b)?(-?\d)$/.exec(label)!;
@@ -77,7 +102,7 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
         await document.fonts.load("30px Bravura");
       } catch {}
       if (cancelled) return;
-      const { Renderer, Stave, StaveNote, Voice, Formatter, Beam, Accidental, Dot, StaveConnector, FretHandFinger, Modifier, Tuplet } = VF;
+      const { Renderer, Stave, StaveNote, GhostNote, GraceNote, GraceNoteGroup, Voice, Formatter, Beam, Accidental, Dot, StaveConnector, FretHandFinger, Modifier, Tuplet, StaveTie, Tremolo } = VF;
 
       const host = hostRef.current!;
       host.innerHTML = "";
@@ -85,7 +110,7 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
 
       const keySig = built.key.id;
       const nAcc = Math.abs([0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5][["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"].indexOf(keySig)] ?? 0);
-      const dense = built.notes.some((n) => n.dur < 2);
+      const dense = built.notes.some((n) => n.dur < 2 && !n.grace);
       const minW = dense ? 330 : 230;
       const perRow = Math.max(1, Math.min(4, Math.floor((width - LEFT * 2) / minW)));
       const total = built.part.measures.length;
@@ -136,19 +161,59 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
             .draw();
 
           // note della battuta, raggruppate per attacco (accordi)
-          const build = (hand: Hand, clef: "treble" | "bass") => {
+          // seconda voce (rh2/lh2): gambi in giù, la prima voce in su; pause della seconda voce invisibili
+          const hasV2 = (hand: Hand) => built.notes.some((n) => n.measure === m && n.hand === hand && n.voice === 2);
+          const build = (hand: Hand, clef: "treble" | "bass", v: 1 | 2 = 1) => {
+            const two = hasV2(hand);
+            // con due voci: gambi in su per la voce più acuta, in giù per l'altra
+            const avg = (w: 1 | 2) => {
+              const ns = built.notes.filter((n) => n.measure === m && n.hand === hand && (n.voice ?? 1) === w && !n.grace);
+              return ns.reduce((a, n) => a + n.midi, 0) / Math.max(1, ns.length);
+            };
+            const upper: 1 | 2 = two && avg(2) > avg(1) ? 2 : 1;
+            const stem = two ? { stemDirection: v === upper ? 1 : -1 } : { autoStem: true };
             const groups: ScoreNote[][] = [];
             for (const n of built.notes) {
-              if (n.measure !== m || n.hand !== hand) continue;
+              if (n.measure !== m || n.hand !== hand || (n.voice ?? 1) !== v || n.grace) continue;
               const g = groups[groups.length - 1];
               if (g && g[0].start === n.start) g.push(n);
               else groups.push([n]);
             }
             const notes = groups.map((g) => {
               g.sort((a, b) => a.midi - b.midi);
-              const vd = VF_DUR[writtenDur(g[0])] ?? "8";
-              const sn = new StaveNote({ keys: g.map((n) => vfKey(n.label)), duration: vd, clef, autoStem: true });
-              if (vd.endsWith("d")) Dot.buildAndAttach([sn], { all: true });
+              const wd = writtenDur(g[0]);
+              const pieces = g[0].tuplet || !Number.isInteger(wd) ? [wd] : tiedPieces(g[0].start, wd);
+              const mk = (d: number) => {
+                const vd = VF_DUR[d] ?? "8";
+                const x = new StaveNote({ keys: g.map((n) => vfKey(n.label)), duration: vd, clef, ...stem });
+                if (vd.endsWith("d")) Dot.buildAndAttach([x], { all: true });
+                if (g[0].trem) x.addModifier(new Tremolo(3), 0);
+                return x;
+              };
+              const sn = mk(pieces[0]);
+              // le parti legate che seguono la prima
+              const tied: { sn: InstanceType<typeof StaveNote>; start: number }[] = [];
+              let at = g[0].start + pieces[0];
+              for (const d of pieces.slice(1)) {
+                tied.push({ sn: mk(d), start: at });
+                at += d;
+              }
+              // acciaccature prima della nota
+              const gr = built.notes.filter((n) => n.grace && n.hand === hand && (n.voice ?? 1) === v && n.graceOf === g[0].start);
+              if (gr.length) {
+                // una nota piccola per ogni passo (le acciaccature in sequenza diventano semicrome)
+                const steps = [...new Set(gr.map((n) => n.graceN ?? 1))].sort((a, b) => b - a);
+                const gns = steps.map((st) => {
+                  const ns = gr.filter((n) => (n.graceN ?? 1) === st);
+                  const gn = new GraceNote({ keys: ns.map((n) => vfKey(n.label)), duration: steps.length > 1 ? "16" : "8", slash: steps.length === 1 });
+                  ns.forEach((n, k) => {
+                    const acc = /^[A-G](##|#|bb|b)/.exec(n.label)?.[1];
+                    if (acc) gn.addModifier(new Accidental(acc), k);
+                  });
+                  return gn;
+                });
+                sn.addModifier(new GraceNoteGroup(gns, true).beamNotes(), 0);
+              }
               if (labelMode === "fingers") {
                 g.forEach((n, k) => {
                   if (!n.finger) return;
@@ -157,17 +222,27 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
                   sn.addModifier(f, k);
                 });
               }
-              return { sn, key: `${hand}:${g[0].start}`, start: g[0].start, tuplet: g[0].tuplet };
+              return { sn, key: `${hand}:${g[0].start}`, start: g[0].start, tuplet: g[0].tuplet, tied };
             });
             // pause della battuta (in mezzo al pentagramma)
             const rests = built.rests
-              .filter((r) => r.measure === m && r.hand === hand)
+              .filter((r) => r.measure === m && r.hand === hand && (r.voice ?? 1) === v)
               .map((r) => ({
-                sn: new StaveNote({ keys: [clef === "treble" ? "b/4" : "d/3"], duration: (VF_DUR[writtenDur(r)] ?? "8") + "r", clef }),
+                sn:
+                  v === 2
+                    ? (new GhostNote({ duration: VF_DUR[writtenDur(r)] ?? "8" }) as unknown as InstanceType<typeof StaveNote>)
+                    : new StaveNote({ keys: [clef === "treble" ? (two ? (v === upper ? "d/5" : "e/4") : "b/4") : two ? (v === upper ? "f/3" : "g/2") : "d/3"], duration: (VF_DUR[writtenDur(r)] ?? "8") + "r", clef }),
                 start: r.start,
                 tuplet: r.tuplet,
               }));
-            const sorted = [...notes, ...rests].sort((a, b) => a.start - b.start);
+            const tiedTicks = notes.flatMap((x) => x.tied.map((t) => ({ sn: t.sn, start: t.start, tuplet: undefined })));
+            const sorted = [...notes, ...tiedTicks, ...rests].sort((a, b) => a.start - b.start);
+            // legature tra le parti di una stessa nota
+            const ties = notes.flatMap((x) => {
+              const chain = [x.sn, ...x.tied.map((t) => t.sn)];
+              const idx = x.sn.getKeys().map((_, k) => k);
+              return chain.slice(1).map((b, k) => new StaveTie({ firstNote: chain[k], lastNote: b, firstIndexes: idx, lastIndexes: idx }));
+            });
             const ticks = sorted.map((x) => x.sn);
             // gruppi irregolari (terzine…): vanno creati prima di formattare, perché cambiano la durata delle note
             const tupletGroups = new Map<string, typeof sorted>();
@@ -177,7 +252,11 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
               arr.push(x);
               tupletGroups.set(x.tuplet.id, arr);
             }
-            const tuplets = [...tupletGroups.values()].map((arr) => {
+            const tuplets = [...tupletGroups.values()]
+              // le pause invisibili della seconda voce non hanno gambo: restano fuori dal gruppo
+              .map((arr) => arr.filter((x) => !(x.sn instanceof GhostNote)))
+              .filter((arr) => arr.length > 0)
+              .map((arr) => {
               const ti = arr[0].tuplet!;
               // nel gruppo con pesi diversi (es. semiminima + croma) il numero di note non è il numero scritto
               return new Tuplet(arr.map((x) => x.sn), { numNotes: ti.num, notesOccupied: ti.occupied, bracketed: arr.some((x) => !(x.sn.getDuration() === "8" || x.sn.getDuration() === "16")) || arr.length < 2 });
@@ -185,29 +264,40 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
             const voice = new Voice({ numBeats: built.mlen / 4, beatValue: 4 }).setMode(Voice.Mode.SOFT);
             voice.addTickables(ticks);
             Accidental.applyAccidentals([voice], keySig);
-            return { voice, notes, ticks, tuplets };
+            return { voice, notes, ticks, tuplets, ties };
           };
           const rh = build("R", "treble");
           const lh = build("L", "bass");
+          const rh2 = hasV2("R") ? build("R", "treble", 2) : null;
+          const lh2 = hasV2("L") ? build("L", "bass", 2) : null;
+          const beamsOf = (x: ReturnType<typeof build> | null, keep: boolean) =>
+            x ? Beam.generateBeams(x.ticks.filter((t) => !(t instanceof GhostNote)) as InstanceType<typeof StaveNote>[], keep ? { maintainStemDirections: true } : {}) : [];
           const beams = [
-            ...Beam.generateBeams(rh.ticks),
-            ...Beam.generateBeams(lh.ticks),
+            ...beamsOf(rh, !!rh2),
+            ...beamsOf(lh, !!lh2),
+            ...beamsOf(rh2, true),
+            ...beamsOf(lh2, true),
           ];
           const startX = Math.max(treble.getNoteStartX(), bass.getNoteStartX());
           treble.setNoteStartX(startX);
           bass.setNoteStartX(startX);
-          new Formatter().joinVoices([rh.voice]).joinVoices([lh.voice]).format([rh.voice, lh.voice], treble.getNoteEndX() - startX - 12);
-          rh.voice.draw(ctx, treble);
-          lh.voice.draw(ctx, bass);
+          const rv = [rh.voice, ...(rh2 ? [rh2.voice] : [])];
+          const lv = [lh.voice, ...(lh2 ? [lh2.voice] : [])];
+          new Formatter().joinVoices(rv).joinVoices(lv).format([...rv, ...lv], treble.getNoteEndX() - startX - 12);
+          rv.forEach((vc) => vc.draw(ctx, treble));
+          lv.forEach((vc) => vc.draw(ctx, bass));
           beams.forEach((b) => b.setContext(ctx).draw());
-          [...rh.tuplets, ...lh.tuplets].forEach((t) => t.setContext(ctx).draw());
+          [...rh.tuplets, ...lh.tuplets, ...(rh2?.tuplets ?? []), ...(lh2?.tuplets ?? [])].forEach((t) => t.setContext(ctx).draw());
+          [...rh.ties, ...lh.ties, ...(rh2?.ties ?? []), ...(lh2?.ties ?? [])].forEach((t) => t.setContext(ctx).draw());
 
-          for (const { sn, key } of [...rh.notes, ...lh.notes]) {
-            const el = sn.getSVGElement();
-            if (!el) continue;
-            const arr = elems.current.get(key) ?? [];
-            arr.push(el);
-            elems.current.set(key, arr);
+          for (const { sn, key, tied } of [...rh.notes, ...lh.notes, ...(rh2?.notes ?? []), ...(lh2?.notes ?? [])]) {
+            for (const x of [sn, ...tied.map((t) => t.sn)]) {
+              const el = x.getSVGElement();
+              if (!el) continue;
+              const arr = elems.current.get(key) ?? [];
+              arr.push(el);
+              elems.current.set(key, arr);
+            }
           }
           measureBox[m] = { x, y: y + TOP - 70, w, h: GAP + 140 };
           x += w;

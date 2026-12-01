@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { songTitle } from "@/lib/score";
-import { SONGS, MAIN_SONGS, BOOGIES, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
+import { SONGS, MAIN_SONGS, BOOGIES, RIFFS, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
 import { SALERNO } from "@/lib/songs/salerno";
 import { BLUES } from "@/lib/songs/blues";
 import type { Song } from "@/lib/score";
@@ -82,7 +82,7 @@ function SongPickerModal({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         <div className="overflow-y-auto px-3 py-2 flex-1">
-          {([["Brani", MAIN_SONGS], ["Brani facili", SALERNO], ["Blues", BLUES], ["Boogies & Blues", BOOGIES], ["Standards", STANDARDS], ["Da MIDI", FROM_MIDI], ["Dagli spartiti", FROM_SCORE]] as [string, Song[]][]).filter(([, list]) => list.length > 0).map(([label, list]) => {
+          {([["Brani", MAIN_SONGS], ["Brani facili", SALERNO], ["Blues", BLUES], ["Boogies & Blues", BOOGIES], ["Blues Riffs", RIFFS], ["Standards", STANDARDS], ["Da MIDI", FROM_MIDI], ["Dagli spartiti", FROM_SCORE]] as [string, Song[]][]).filter(([, list]) => list.length > 0).map(([label, list]) => {
             const all = list.every((s) => draft.has(s.slug));
             return (
               <div key={label} className="mb-2">
