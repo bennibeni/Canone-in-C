@@ -103,8 +103,11 @@ export default function SongApp({ slug }: { slug: string }) {
     []
   );
 
-  const [swing, setSwing] = useState(!!song.swing);
-  useEffect(() => setSwing(!!song.swing), [song.swing]);
+  // swing: del brano o della singola parte (es. un esercizio con parti in stili diversi)
+  const partSwing = partIdx < nParts ? (song.parts[partIdx].swing ?? !!song.swing) : !!song.swing;
+  const swingAvailable = !!song.swing || song.parts.some((p) => p.swing);
+  const [swing, setSwing] = useState(partSwing);
+  useEffect(() => setSwing(partSwing), [partSwing, song.slug]);
   const player = usePlayer({ built, tempo, mode, practice, loop, repeat, metronome, countIn, playGhosts, swing, onFinish });
   const { playing, pause, seek, userPress, userRelease, pressTargets } = player;
 
@@ -652,7 +655,7 @@ export default function SongApp({ slug }: { slug: string }) {
               <div className="grid grid-cols-2 gap-2">
                 <Toggle label="Metronomo" value={metronome} onChange={setMetronome} />
                 <Toggle label="Battuta d'attacco" value={countIn} onChange={setCountIn} />
-                {song.swing && <Toggle label="Swing (terzine)" value={swing} onChange={setSwing} />}
+                {swingAvailable && <Toggle label="Swing (terzine)" value={swing} onChange={setSwing} />}
                 {hasAltRight && <Toggle label={song.altLabel!} value={altRight} onChange={setAltRight} />}
                 {songTones.pink && (
                   <Toggle label="Note rosa" value={playGhosts.pink} onChange={(v) => setPlayGhosts((p) => ({ ...p, pink: v }))} />

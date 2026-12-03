@@ -1,0 +1,92 @@
+// «Modal Jazz»: accordi «So What» in Re e Mi♭ dorico, una frase modale e «Whatever» di Paul Abrahams
+// (Fig. 46: sezione in Re dorico, seconda volta e battute 19–24 in Mi♭ dorico), dagli esempi forniti da Ben.
+// Nelle parti 3–4 la sinistra suona la linea del basso; diteggiature proposte.
+import type { Song } from "../../score";
+
+export const modalJazz: Song = {
+  slug: "modal-jazz",
+  title: "Modal Jazz",
+  composer: "Esercizio",
+  credit: "Dagli esempi forniti; parti 3–4 da «Whatever» di Paul Abrahams (Fig. 46); diteggiature proposte",
+  collection: "esercizi",
+  mode: "major",
+  videoKey: "C",
+  baseKey: "C",
+  progression: ["Dm7", "Ebm7"],
+  fullTips: [
+    "Nel jazz modale l'armonia resta ferma a lungo su un modo invece di seguire un giro di accordi: qui Re dorico, poi Mi♭ dorico mezzo tono sopra, come in «So What» di Miles Davis.",
+    "Gli accordi «So What» (tre quarte e una terza) e gli accordi per quarte danno il suono aperto tipico del genere.",
+    "Parti 3–4: la sinistra suona la linea del contrabbasso, la destra risponde con gli accordi del pianoforte.",
+  ],
+  parts: [
+    {
+      id: 1,
+      title: "1 · Gli accordi «So What»",
+      subtitle: "Re dorico e Mi♭ dorico",
+      focus: "Battute 1–2",
+      tempo: 80,
+      firstMeasure: 1,
+      tips: ["L'accordo «So What» (dal brano di Miles Davis) sovrappone tre quarte giuste e una terza: in Re dorico Mi – La – Re – Sol – Si, sinistra Mi–La, destra Re–Sol–Si.", "La risposta è lo stesso accordo un tono sotto (Re – Sol – Do – Fa – La): tutte note del Re dorico.", "Per il Mi♭ dorico sposta tutto di un semitono: Fa–Si♭ / Mi♭–La♭–Do, poi Mi♭–La♭ / Re♭–Sol♭–Si♭.", "Ritmo: pausa di minima, accordo puntato sul terzo movimento, risposta in croma sul «e» del quarto."],
+      measures: [
+        { chords: ["Dm7"], rh: "r:8 D4+G4+B4:6 C4+F4+A4:2", rf: "1/3/5 1/3/5", lh: "r:8 E3+A3:6 D3+G3:2", lf: "4/1 5/2" },
+        { chords: ["Ebm7"], rh: "r:8 Eb4+Ab4+C5:6 Db4+Gb4+Bb4:2", rf: "1/3/5 1/3/5", lh: "r:8 F3+Bb3:6 Eb3+Ab3:2", lf: "4/1 5/2" },
+      ],
+    },
+    {
+      id: 2,
+      title: "2 · Frase modale in Re dorico",
+      subtitle: "Melodia con accordi per quarte",
+      focus: "Battute 3–6",
+      tempo: 90,
+      firstMeasure: 3,
+      swing: true,
+      tips: ["Il Re dorico è la scala di Do maggiore che parte dal Re: Re minore con la sesta maggiore (Si naturale). Qui la melodia aggiunge il Si♭ come colore blues.", "La sinistra usa accordi per quarte (Sol–Do–Fa, La–Re–Mi–Sol): suonano «aperti», senza una tonalità definita, tipico del jazz modale.", "Battuta 2: l'accordo in croma è legato alla semiminima seguente, come il Re della melodia: anticipa il terzo movimento."],
+      measures: [
+        { chords: ["Dm7", "C7"], rh: "r:2 A4:2 D5:2 G5:2 F5:2 D5:2 C5:2 Bb4:2", rf: "1 2 5 4 3 2 1", lh: "D3+F3+A3+C4:8 C3+E3+G3+Bb3:8", lf: "5/3/2/1 5/3/2/1" },
+        { chords: ["Dm7"], rh: "C5:6 D5_:2 D5:4 r:4", rf: "2 3 3", lh: "G3+C4+F4:6 A3_+D4_+E4_+G4_:2 A3+D4+E4+G4:4 r:4", lf: "5/2/1 5/3/2/1 5/3/2/1" },
+        { chords: ["C", "C7sus4"], rh: "Bb4:6 C5:2 Bb4:2 G4:2 D4:2 C4_:2", rf: "4 5 4 2 1 2", lh: "G3+C4+E4+F4:8 r:6 C3_+F3_+Bb3_:2", lf: "5/3/2/1 5/2/1" },
+        { chords: ["C7sus4"], rh: "C4:12 r:4", rf: "2", lh: "C3+F3+Bb3:12 r:4", lf: "5/2/1" },
+      ],
+    },
+    {
+      id: 3,
+      title: "3 · «Whatever» – Re dorico",
+      subtitle: "Basso a sinistra, accordi «So What» a destra (prima volta)",
+      focus: "Battute 7–15",
+      tempo: 110,
+      firstMeasure: 7,
+      swing: true,
+      tips: ["Il basso fa la domanda (Re – Fa – Sol – La, poi Re – Do – Sol – La) e il pianoforte risponde con gli accordi «So What», come nel brano di Miles Davis.", "Qui la sinistra suona la linea del contrabbasso e la destra la parte alta degli accordi del pianoforte (Re–Sol–Si, Do–Fa–La); nell'originale le note basse Mi–La / Re–Sol le suona la sinistra del pianoforte.", "Le prime due note di ogni risposta del basso sono staccate; le terzine Fa – Sol – La portano al Re acuto.", "Le battute 2–9 si ripetono; la seconda volta si salta alla parte 4."],
+      measures: [
+        { chords: ["Dm7"], rh: "r:16", rf: "", lh: "r:8 r:2 D3:2 [F3 G3 A3]:4", lf: "5 3 2 1" },
+        { chords: ["Dm7"], rh: "r:8 D4+G4+B4:6 C4+F4+A4:2", rf: "1/3/5 1/3/5", lh: "D4:4 C4:4 G3:2 A3:2 r:4", lf: "1 2 4 3" },
+        { chords: ["Dm7"], rh: "r:16", rf: "", lh: "r:8 r:2 D3:2 [F3 G3 A3]:4", lf: "5 3 2 1" },
+        { chords: ["Dm7"], rh: "r:8 D4+G4+B4:6 C4+F4+A4:2", rf: "1/3/5 1/3/5", lh: "D4:4 C4:4 G3:2 A3:2 r:2 F3_:2", lf: "1 2 4 3 4" },
+        { chords: ["Dm7"], rh: "r:16", rf: "", lh: "F3:2 G3:4 E3:2 r:2 D3:2 [F3 G3 A3]:4", lf: "4 2 4 5 3 2 1" },
+        { chords: ["Dm7"], rh: "r:8 D4+G4+B4:6 C4+F4+A4:2", rf: "1/3/5 1/3/5", lh: "D4:4 C4:4 G3:2 A3:2 r:4", lf: "1 2 4 3" },
+        { chords: ["Dm7"], rh: "r:16", rf: "", lh: "r:8 r:2 D3:2 [F3 G3 A3]:4", lf: "5 3 2 1" },
+        { chords: ["Dm7"], rh: "r:8 D4+G4+B4:6 C4+F4+A4:2", rf: "1/3/5 1/3/5", lh: "D4:4 C4:4 G3:2 A3:2 r:2 F3_:2", lf: "1 2 4 3 4" },
+        { chords: ["Dm7"], rh: "r:16", rf: "", lh: "F3:2 G3:4 E3:2 r:2 D3:2 [F3 G3 A3]:4", lf: "4 2 4 5 3 2 1" },
+      ],
+    },
+    {
+      id: 4,
+      title: "4 · Seconda volta e Mi♭ dorico",
+      subtitle: "Il ponte un semitono sopra",
+      focus: "Battute 16–22",
+      tempo: 110,
+      firstMeasure: 16,
+      swing: true,
+      tips: ["La seconda volta il basso sale cromaticamente (Mi♭, Sol♭ – La♭ – Si♭) e porta tutto in Mi♭ dorico: è il modulo di «So What», mezzo tono sopra.", "Stesso disegno, tutto in Mi♭: domanda Mi♭ – Re♭ – La♭ – Si♭, risposta della destra Mi♭–La♭–Do / Re♭–Sol♭–Si♭.", "L'ultima battuta riporta al Re dorico con Re – Fa – Sol – La (D.S.: si ricomincia dalla parte 3).", "Le battute 11–18 dell'originale non sono negli esempi: qui ci sono la seconda volta e le battute 19–24."],
+      measures: [
+        { chords: ["Dm7"], rh: "r:16", rf: "", lh: "r:2 G3:4 E3:2 r:2 Eb3:2 [Gb3 Ab3 Bb3]:4", lf: "2 4 5 3 2 1" },
+        { chords: ["Ebm7"], rh: "r:8 Eb4+Ab4+C5:6 Db4+Gb4+Bb4:2", rf: "1/3/5 1/3/5", lh: "Eb4:4 Db4:4 Ab3:2 Bb3_:2 Bb3:2 Gb3_:2", lf: "1 2 4 3 3 4" },
+        { chords: ["Ebm7"], rh: "r:16", rf: "", lh: "Gb3:2 Ab3:2 Gb3:2 F3:2 r:2 Eb3:2 [Gb3 Ab3 Bb3]:4", lf: "4 3 4 5 5 3 2 1" },
+        { chords: ["Ebm7"], rh: "r:8 Eb4+Ab4+C5:6 Db4+Gb4+Bb4:2", rf: "1/3/5 1/3/5", lh: "Eb4:4 Db4:4 Ab3:2 Bb3_:2 Bb3:4", lf: "1 2 4 3 3" },
+        { chords: ["Ebm7"], rh: "r:16", rf: "", lh: "r:8 r:2 Eb3:2 [Gb3 Ab3 Bb3]:4", lf: "5 3 2 1" },
+        { chords: ["Ebm7"], rh: "r:8 Eb4+Ab4+C5:6 Db4+Gb4+Bb4:2", rf: "1/3/5 1/3/5", lh: "Eb4:4 Db4:4 Ab3:2 Bb3_:2 Bb3:2 Gb3_:2", lf: "1 2 4 3 3 4" },
+        { chords: ["Ebm7"], rh: "r:16", rf: "", lh: "Gb3:2 Ab3:4 Eb3:2 r:2 D3:2 [F3 G3 A3]:4", lf: "4 2 4 5 3 2 1" },
+      ],
+    },
+  ],
+};

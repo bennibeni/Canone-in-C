@@ -41,8 +41,8 @@ export const variazioniManoSinistra: Song = {
       firstMeasure: 4,
       tips: ["Dopo Do e Sol la mano salta alla decima (Mi4) e torna sul Sol: è il Sol3 a fare da perno.", "Le note ripetute sul Sol aiutano a tenere il tempo mentre la mano si allarga."],
       measures: [
-        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 G3:2 C4:2 G4:2 E4:2 G3:2", lf: "5 3 1 3 2 1 2 5" },
-        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 G3:2 C4:2 G4:2 E4:2 G3:2", lf: "5 3 1 3 2 1 2 5" },
+        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 G3:2 C4:2 G4:2 E4:2 G3:2", lf: "5 5 2 5 3 1 2 5" },
+        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 G3:2 C4:2 G4:2 E4:2 G3:2", lf: "5 5 2 5 3 1 2 5" },
         { chords: ["C"], rh: "r:16", lh: "C3:16", lf: "5" },
       ],
     },
@@ -69,8 +69,8 @@ export const variazioniManoSinistra: Song = {
       firstMeasure: 10,
       tips: ["Dopo la quinta la mano va sulla decima (Mi4) e torna al Do4, poi salta alla dodicesima (Sol4) e scende per grado: Sol–Fa–Mi–Do.", "Il Fa è una nota di passaggio: suonalo leggero."],
       measures: [
-        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 C4:2 G4:2 F4:2 E4:2 C4:2", lf: "5 3 1 2 1 2 3 5" },
-        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 C4:2 G4:2 F4:2 E4:2 C4:2", lf: "5 3 1 2 1 2 3 5" },
+        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 C4:2 G4:2 F4:2 E4:2 C4:2", lf: "5 5 2 3 1 2 3 4" },
+        { chords: ["C"], rh: "r:16", lh: "C3:2 G3:2 E4:2 C4:2 G4:2 F4:2 E4:2 C4:2", lf: "5 5 2 3 1 2 3 4" },
         { chords: ["C"], rh: "r:16", lh: "C3:16", lf: "5" },
       ],
     },

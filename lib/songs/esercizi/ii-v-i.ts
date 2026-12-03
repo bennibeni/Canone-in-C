@@ -1,0 +1,87 @@
+// «The II - V - I sequence»: quattro frasi su Re m7 – Sol7 – Do∆ dagli esempi forniti da Ben.
+// La sinistra (accordi a tre note) e le diteggiature sono proposte.
+import type { Song } from "../../score";
+
+export const iiVI: Song = {
+  slug: "ii-v-i",
+  title: "The II - V - I sequence",
+  composer: "Esercizio",
+  credit: "Melodie dagli esempi forniti; la sinistra e le diteggiature sono proposte",
+  collection: "esercizi",
+  mode: "major",
+  videoKey: "C",
+  baseKey: "C",
+  progression: ["Dm7", "G7", "Cmaj7"],
+  fullTips: [
+    "La II – V – I (Re m7 – Sol7 – Do∆ in Do) è la cadenza più importante del jazz: quasi ogni standard ne è pieno.",
+    "Quattro frasi diverse sullo stesso giro: ascolta come la settima di ogni accordo scende sulla terza del successivo (Do → Si, Fa → Mi).",
+    "La sinistra tiene fondamentale, terza e settima di ogni accordo (Re–Fa–Do, Sol–Si–Fa, Do–Mi–Si), sempre dentro una mano: il Fa è comune a Re m7 e Sol7.",
+    "Con il menu Tonalità puoi esercitarti sulla stessa sequenza in tutte le tonalità.",
+  ],
+  parts: [
+    {
+      id: 1,
+      title: "1 · Frase 1",
+      subtitle: "Arpeggio di Re m7 e discesa cromatica",
+      focus: "Battute 1–4",
+      tempo: 110,
+      firstMeasure: 1,
+      swing: true,
+      tips: ["Su Re m7 la melodia sale sull'arpeggio (Mi – Fa – Sol) e scende fino al Sol♭, che porta cromaticamente al Fa della battuta 2.", "Su Sol7 il Fa (settima) cade sul primo movimento e scende sul Mi di Do∆: è la risoluzione tipica della II – V – I.", "Su Do∆ la frase si ferma sul Si, la settima maggiore."],
+      measures: [
+        { chords: ["Dm7"], rh: "r:2 E5:2 F5:2 G5:2 E5:2 C5:2 G4:2 Gb4:2", rf: "3 4 5 3 2 1 2", lh: "D3+F3+C4:16", lf: "5/3/1" },
+        { chords: ["G7"], rh: "F4:4 E5:2 D5_:2 D5:2 B4:2 G4:2 F4:2", rf: "1 5 4 4 3 2 1", lh: "G2+B2+F3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "E4:2 G4:2 D5:2 B4_:2 B4:8", rf: "1 2 5 4 4", lh: "C3+E3+B3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "r:16", rf: "", lh: "C3+E3+B3:12 r:4", lf: "5/3/1" },
+      ],
+    },
+    {
+      id: 2,
+      title: "2 · Frase 2",
+      subtitle: "Note acute accentate, Mi♭ su Sol7",
+      focus: "Battute 5–8",
+      tempo: 110,
+      firstMeasure: 5,
+      swing: true,
+      tips: ["Due note accentate in alto (Do e La) e poi Re – Re♯ che sale cromaticamente al Mi della battuta 2.", "Su Sol7 il Mi♭ accentato è la ♭13: una tensione che si scioglie scendendo Re – Do – La.", "Su Do∆ le note legate (Do, Re) spostano gli accenti in levare: suonale e tienile."],
+      measures: [
+        { chords: ["Dm7"], rh: "r:2 C6:4 A5:4 G5:2 D5:2 D#5:2", rf: "5 3 2 1 2", lh: "D3+F3+C4:16", lf: "5/3/1" },
+        { chords: ["G7"], rh: "E5:2 G5:2 A5:2 Eb5:4 D5:2 C5:2 A4:2", rf: "2 4 5 3 2 1 3", lh: "G2+B2+F3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "D5:2 C5:2 A4:2 C5_:2 C5:2 D5_:2 D5:4", rf: "3 2 1 2 2 3 3", lh: "C3+E3+B3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "r:16", rf: "", lh: "C3+E3+B3:12 r:4", lf: "5/3/1" },
+      ],
+    },
+    {
+      id: 3,
+      title: "3 · Frase 3",
+      subtitle: "Salita cromatica verso Do∆",
+      focus: "Battute 9–12",
+      tempo: 110,
+      firstMeasure: 9,
+      swing: true,
+      tips: ["Le note nei riquadri dell'esempio sono note dell'accordo: Fa su Re m7, Si su Sol7, Mi su Do∆.", "Dal La la melodia sale per semitoni (La – La♯ – Si – Do – Do♯ – Re – Re♯) fino al Mi di Do∆: una lunga approssimazione cromatica.", "Su Do∆ l'arpeggio Mi – Sol – La e le due legature in levare chiudono la frase."],
+      measures: [
+        { chords: ["Dm7"], rh: "r:2 F5:4 E5:2 D5:2 A4:2 A#4:2 B4_:2", rf: "5 4 3 1 2 1", lh: "D3+F3+C4:16", lf: "5/3/1" },
+        { chords: ["G7"], rh: "B4:2 C5:4 C#5:4 D5:4 D#5:2", rf: "1 2 3 1 3", lh: "G2+B2+F3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "E5:2 G5:2 A5:2 G5_:2 G5:2 E5_:2 E5:4", rf: "1 3 4 3 3 1 1", lh: "C3+E3+B3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "r:16", rf: "", lh: "C3+E3+B3:12 r:4", lf: "5/3/1" },
+      ],
+    },
+    {
+      id: 4,
+      title: "4 · Frase 4",
+      subtitle: "Terzina e nota guida Si♭ – Si",
+      focus: "Battute 13–16",
+      tempo: 110,
+      firstMeasure: 13,
+      swing: true,
+      tips: ["Più cantabile: Do – Si – La e la terzina Sol – La – Sol su Re m7.", "Su Sol7 il Fa (settima) nel riquadro, poi Si♭ – Si: il Si♭ è la ♯9 che sale alla terza (Si) e si lega in Do∆.", "La frase finisce sul La, la sesta (tredicesima) di Do∆."],
+      measures: [
+        { chords: ["Dm7"], rh: "C5:2 C5:2 B4:4 A4:4 [G4 A4 G4]:4", rf: "4 4 3 2 1 2 1", lh: "D3+F3+C4:16", lf: "5/3/1" },
+        { chords: ["G7"], rh: "F4:6 G4:2 A4:4 Bb4:2 B4_:2", rf: "1 2 3 4 4", lh: "G2+B2+F3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "B4:2 D5:2 A4:4 A4:4 G4:2 A4_:2", rf: "4 5 2 2 1 2", lh: "C3+E3+B3:16", lf: "5/3/1" },
+        { chords: ["Cmaj7"], rh: "A4:12 r:4", rf: "2", lh: "C3+E3+B3:12 r:4", lf: "5/3/1" },
+      ],
+    },
+  ],
+};

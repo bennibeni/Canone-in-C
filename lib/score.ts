@@ -165,6 +165,8 @@ export interface Part {
    *  il brano completo numera le battute di seguito e lo mostra anche accanto al contatore della parte */
   firstMeasure?: number;
   videos?: VideoDef[];
+  /** «Triplet feel» solo per questa parte (prevale su `Song.swing`) */
+  swing?: boolean;
 }
 
 export interface Arranger {
