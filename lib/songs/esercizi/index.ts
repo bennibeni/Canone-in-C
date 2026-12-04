@@ -15,6 +15,15 @@ import { estensioni } from "./extensions-alterations";
 import { iiVI } from "./ii-v-i";
 import { diminuiti } from "./diminished-sequence";
 import { autumnEsercizi } from "./autumn-leaves-esercizi";
+import { rootless } from "./rootless-voicing";
+import { teoriaDiminuita } from "./diminished-theory";
+import { tritono } from "./tritone-substitution";
+import { blues2 } from "./the-blues-2";
+import { rhythmChanges } from "./rhythm-changes";
+import { modi2 } from "./modes-2";
+import { upperStructures } from "./upper-structures";
+import { blockChords } from "./block-chords";
+import { stride1 } from "./stride-1";
 
 /** sezione «Esercizi»: studi tecnici e pattern da applicare ai brani */
-export const ESERCIZI: Song[] = [variazioniManoSinistra, basso13568, cinqueStili, minoreArmonica, turnarounds, straightSwung, standByMe, theBlues, pentatonica, misolidio, modalJazz, turnarounds2, estensioni, iiVI, diminuiti, autumnEsercizi];
+export const ESERCIZI: Song[] = [variazioniManoSinistra, basso13568, cinqueStili, minoreArmonica, turnarounds, straightSwung, standByMe, theBlues, pentatonica, misolidio, modalJazz, turnarounds2, estensioni, iiVI, diminuiti, autumnEsercizi, rootless, teoriaDiminuita, tritono, blues2, rhythmChanges, modi2, upperStructures, blockChords, stride1];
