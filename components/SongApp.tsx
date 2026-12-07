@@ -291,17 +291,23 @@ export default function SongApp({ slug }: { slug: string }) {
           </label>
           <SongPickerButton />
           <nav className="flex flex-wrap gap-1.5 ml-auto" aria-label="Parti">
-            {[...song.parts.map((p) => p.title), ...(nParts > 1 ? ["Brano completo"] : [])].map((t, i) => {
+            {[...song.parts.map((p) => ({ t: p.title, rec: !!p.recommended })), ...(nParts > 1 ? [{ t: "Brano completo", rec: false }] : [])].map(({ t, rec }, i) => {
               return (
                 <button
                   key={i}
                   onClick={() => setPartIdx(i)}
+                  title={rec ? "Consigliato per questo brano" : undefined}
                   className={`px-3 py-1.5 rounded-lg text-sm font-semibold border transition ${
                     partIdx === i
-                      ? "bg-indigo-500/20 border-indigo-400/70 text-indigo-100"
-                      : "border-slate-700 text-slate-300 hover:border-slate-500"
+                      ? rec
+                        ? "bg-amber-500/20 border-amber-300 text-amber-100 ring-1 ring-amber-300/60"
+                        : "bg-indigo-500/20 border-indigo-400/70 text-indigo-100"
+                      : rec
+                        ? "border-amber-400/70 bg-amber-500/10 text-amber-200 hover:border-amber-300"
+                        : "border-slate-700 text-slate-300 hover:border-slate-500"
                   }`}
                 >
+                  {rec && <span aria-hidden className="mr-1">★</span>}
                   {t}
                 </button>
               );
@@ -467,6 +473,11 @@ export default function SongApp({ slug }: { slug: string }) {
           <aside className="space-y-4">
             <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
               <div className="text-xs uppercase tracking-wider text-violet-300 font-semibold">{part.title}</div>
+              {part.recommended && (
+                <div className="inline-flex items-center gap-1 mt-1 mb-1 rounded-full border border-amber-400/60 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-200">
+                  ★ Consigliato per questo brano
+                </div>
+              )}
               <h2 className="text-lg font-bold">{part.subtitle}</h2>
               <p className="text-sm text-slate-400 mb-3">{part.focus}</p>
               {key.id !== baseKey && (

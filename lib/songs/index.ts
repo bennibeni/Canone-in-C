@@ -35,6 +35,10 @@ import { cocaine } from "./cocaine";
 import { tomAndJerryShow } from "./tom-and-jerry-show";
 import { nunMeScuccia } from "./nun-me-scuccia";
 import { nunMeScucciaSpartito } from "./nun-me-scuccia-spartito";
+import { blowinInTheWind } from "./blowin-in-the-wind";
+import { noWomanNoCrySpartito } from "./no-woman-no-cry-spartito";
+import { letItBeSpartito } from "./let-it-be-spartito";
+import { comeTogetherSpartito } from "./come-together-spartito";
 import { thatsWhatYouThink } from "./thats-what-you-think";
 import { nineOClockBoogie } from "./nine-o-clock-boogie";
 import { furEliseBoogie } from "./fur-elise-boogie";
@@ -63,6 +67,8 @@ import { SALERNO } from "./salerno";
 import { BLUES } from "./blues";
 import { RIFFS } from "./blues-riffs";
 import { ESERCIZI } from "./esercizi";
+import { FOUR_CHORDS } from "./four-chords";
+import { CHORD_SONGS, FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS } from "./four-chords-songs";
 
 /** Elenco dei brani (ordine del menu). Per aggiungerne uno: crea il file in lib/songs e mettilo qui. */
 /** Brani principali (menu «Brani») */
@@ -83,10 +89,14 @@ export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfa
 export { RIFFS };
 /** «Esercizi»: pattern e studi tecnici */
 export { ESERCIZI };
+/** «4 Chords»: giri di quattro accordi e modi di suonarli */
+export { FOUR_CHORDS };
+/** «4 Chords Songs»: brani sui giri di «4 Chords» */
+export { FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS };
 /** brani trascritti da uno spartito stampato */
-export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito]);
+export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
-export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
+export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
 
 export const getSong = (slug: string) => SONGS.find((s) => s.slug === slug);

@@ -3,16 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { songTitle, type Song } from "@/lib/score";
-import { MAIN_SONGS, BOOGIES, RIFFS, ESERCIZI, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
+import { MAIN_SONGS, BOOGIES, RIFFS, ESERCIZI, FOUR_CHORDS, FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS, STANDARDS, FROM_MIDI, FROM_SCORE } from "@/lib/songs";
 import { SALERNO } from "@/lib/songs/salerno";
 import { BLUES } from "@/lib/songs/blues";
 import { chordName } from "@/lib/notes";
 import { useHiddenSongs } from "@/hooks/useHiddenSongs";
 
 /** Menu dei brani: colonna verticale a sinistra su schermi larghi, riga orizzontale su telefono.
- *  Sezioni a fisarmonica: «Brani», «Brani facili» (Christian Salerno), «Blues», «Boogies & Blues», «Blues Riffs», «Standards», «Da MIDI» e «Dagli spartiti».
+ *  Sezioni a fisarmonica: «Brani», «Brani facili» (Christian Salerno), «Blues», «Boogies & Blues», «Blues Riffs», «Esercizi», «4 Chords», «2 Chords Songs», «3 Chords Songs», «4 Chords Songs», «Standards», «Da MIDI» e «Dagli spartiti».
  *  All'apertura è aperta la sezione del brano corrente; le sezioni aperte sono ricordate nel browser. */
-type SectionId = "brani" | "facili" | "blues" | "boogies" | "riffs" | "esercizi" | "standards" | "midi" | "spartiti";
+type SectionId = "brani" | "facili" | "blues" | "boogies" | "riffs" | "esercizi" | "fourchords" | "fourchordsongs" | "threechordsongs" | "twochordsongs" | "standards" | "midi" | "spartiti";
 const STORE = "canone-in-do:menu-open";
 
 export function SongMenu({ current }: { current: string }) {
@@ -25,12 +25,16 @@ export function SongMenu({ current }: { current: string }) {
   const boogies = visible(BOOGIES);
   const riffs = visible(RIFFS);
   const esercizi = visible(ESERCIZI);
+  const fourChords = visible(FOUR_CHORDS);
+  const fourChordSongs = visible(FOUR_CHORD_SONGS);
+  const threeChordSongs = visible(THREE_CHORD_SONGS);
+  const twoChordSongs = visible(TWO_CHORD_SONGS);
   const standards = visible(STANDARDS);
   const midi = visible(FROM_MIDI);
   const scores = visible(FROM_SCORE);
 
   const sectionOf = (slug: string): SectionId =>
-    FROM_SCORE.some((x) => x.slug === slug) ? "spartiti" : FROM_MIDI.some((x) => x.slug === slug) ? "midi" : STANDARDS.some((x) => x.slug === slug) ? "standards" : RIFFS.some((x) => x.slug === slug) ? "riffs" : ESERCIZI.some((x) => x.slug === slug) ? "esercizi" : BOOGIES.some((x) => x.slug === slug) ? "boogies" : BLUES.some((x) => x.slug === slug) ? "blues" : SALERNO.some((x) => x.slug === slug) ? "facili" : "brani";
+    FROM_SCORE.some((x) => x.slug === slug) ? "spartiti" : FROM_MIDI.some((x) => x.slug === slug) ? "midi" : STANDARDS.some((x) => x.slug === slug) ? "standards" : RIFFS.some((x) => x.slug === slug) ? "riffs" : ESERCIZI.some((x) => x.slug === slug) ? "esercizi" : FOUR_CHORDS.some((x) => x.slug === slug) ? "fourchords" : FOUR_CHORD_SONGS.some((x) => x.slug === slug) ? "fourchordsongs" : THREE_CHORD_SONGS.some((x) => x.slug === slug) ? "threechordsongs" : TWO_CHORD_SONGS.some((x) => x.slug === slug) ? "twochordsongs" : BOOGIES.some((x) => x.slug === slug) ? "boogies" : BLUES.some((x) => x.slug === slug) ? "blues" : SALERNO.some((x) => x.slug === slug) ? "facili" : "brani";
   const [open, setOpen] = useState<SectionId[]>(() => [sectionOf(current)]);
   // sezioni aperte salvate nel browser; quella del brano corrente si apre sempre
   useEffect(() => {
@@ -108,6 +112,10 @@ export function SongMenu({ current }: { current: string }) {
         {section("boogies", "Boogies & Blues", boogies, "lg:border-t lg:border-slate-800 lg:mt-2", true)}
         {section("riffs", "Blues Riffs", riffs, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("esercizi", "Esercizi", esercizi, "lg:border-t lg:border-slate-800 lg:mt-2")}
+        {section("fourchords", "4 Chords", fourChords, "lg:border-t lg:border-slate-800 lg:mt-2")}
+        {section("twochordsongs", "2 Chords Songs", twoChordSongs, "lg:border-t lg:border-slate-800 lg:mt-2")}
+        {section("threechordsongs", "3 Chords Songs", threeChordSongs, "lg:border-t lg:border-slate-800 lg:mt-2")}
+        {section("fourchordsongs", "4 Chords Songs", fourChordSongs, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("standards", "Standards", standards, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("midi", "Da MIDI", midi, "lg:border-t lg:border-slate-800 lg:mt-2")}
         {section("spartiti", "Dagli spartiti", scores, "lg:border-t lg:border-slate-800 lg:mt-2")}
