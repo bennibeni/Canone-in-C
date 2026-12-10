@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BuiltPart, GhostTone, Hand, ScoreNote } from "@/lib/score";
+import { measureAt } from "@/lib/score";
 import { getCtx, playClick, playNote, resumeAudio } from "@/lib/audio";
 
 export type Mode = "listen" | "wait";
@@ -81,7 +82,7 @@ export function usePlayer(opts: PlayerOptions) {
 
   const bounds = useCallback((): [number, number] => {
     const { loop, built } = o.current;
-    if (loop) return [loop[0] * built.mlen, (loop[1] + 1) * built.mlen];
+    if (loop) return [built.measureStarts[loop[0]], built.measureStarts[loop[1] + 1]];
     return [0, built.length];
   }, []);
 
@@ -150,7 +151,7 @@ export function usePlayer(opts: PlayerOptions) {
       ghostKey.current = gk;
       setGhosts(gh);
     }
-    const m = Math.max(0, Math.min(built.part.measures.length - 1, Math.floor(pos / built.mlen)));
+    const m = measureAt(built, pos);
     if (m !== measureRef.current) {
       measureRef.current = m;
       setMeasure(m);
@@ -257,8 +258,9 @@ export function usePlayer(opts: PlayerOptions) {
           for (let b = Math.ceil(from / 4) * 4; b < horizon; b += 4) {
             if (!metronome && b >= start) break;
             const when = anchorCtx.current + (W(b) - W(anchorPos.current)) / rate;
-            const ml = o.current.built.mlen;
-            playClick(when, ((b % ml) + ml) % ml === 0);
+            const score = o.current.built;
+            const downbeat = b < 0 ? b % score.mlen === 0 : score.measureStarts.includes(b);
+            playClick(when, downbeat);
           }
         }
         scheduledUpTo.current = horizon;
@@ -286,7 +288,7 @@ export function usePlayer(opts: PlayerOptions) {
     if (p < start || p >= end - 0.01) p = start;
     const c = getCtx();
     const lead = 0.08;
-    const countIn = o.current.countIn ? o.current.built.mlen : 0;
+    const countIn = o.current.countIn ? o.current.built.measureBeats[measureAt(o.current.built, p)] * 4 : 0;
     // con il count-in l'ancora è una battuta prima
     anchorPos.current = p - countIn;
     anchorCtx.current = c.currentTime + lead;

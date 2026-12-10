@@ -228,9 +228,9 @@ export default function SongApp({ slug }: { slug: string }) {
   const goTo = (m: number) => {
     if (playing) pause();
     if (loop) {
-      pendingSeek.current = m * built.mlen; // dopo che il loop è stato tolto
+      pendingSeek.current = built.measureStarts[m]; // dopo che il loop è stato tolto
       setLoop(null);
-    } else seek(m * built.mlen);
+    } else seek(built.measureStarts[m]);
   };
   const dense = hasSixteenths(gridRange[0], gridRange[1]);
 
@@ -390,7 +390,7 @@ export default function SongApp({ slug }: { slug: string }) {
               <button
                 onClick={() => {
                   pause();
-                  seek(loop ? loop[0] * built.mlen : 0);
+                  seek(loop ? built.measureStarts[loop[0]] : 0);
                 }}
                 className="w-10 h-10 rounded-full border border-slate-600 text-slate-200 grid place-items-center hover:border-slate-400"
                 aria-label="Torna all'inizio"
@@ -638,7 +638,7 @@ export default function SongApp({ slug }: { slug: string }) {
                 singleRow={singleRow}
                 onGoToMeasure={(m) => {
                   if (playing) pause();
-                  seek(m * built.mlen);
+                  seek(built.measureStarts[m]);
                 }}
               />
             </div>

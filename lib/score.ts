@@ -116,6 +116,10 @@ function tokenize(src: string, defDur: number, where: string): Token[] {
 }
 
 export interface Measure {
+  /** Movimenti della singola battuta; se assente usa Song.beats. */
+  beats?: number;
+  /** Durata effettiva in sedicesimi, per un levare incompleto. Non cambia l'indicazione di tempo. */
+  duration?: number;
   /** accordi della battuta, distribuiti in parti uguali (1 = tutta la battuta, 2 = mezza ciascuno) */
   chords: string[];
   rh: string;
@@ -399,6 +403,11 @@ export interface BuiltPart {
   partStarts: number[];
   /** durata di una battuta in sedicesimi (16 in 4/4, 12 in 3/4) */
   mlen: number;
+  /** Confini effettivi delle battute; comprende il confine finale (length). */
+  measureStarts: number[];
+  measureLengths: number[];
+  /** Indicazione di tempo per ciascuna battuta, indipendente dalla durata del levare. */
+  measureBeats: number[];
   /** nome di ogni battuta da mostrare ("Levare", "1", "2", …) */
   labels: string[];
   /** battute vere (levare escluso) */
@@ -419,7 +428,7 @@ function linkTies(notes: ScoreNote[]) {
   for (const n of notes) {
     if (!n.tieNext || n.grace) continue;
     const end = n.start + n.dur;
-    const c = notes.find((x) => !x.grace && x !== n && x.hand === n.hand && x.midi === n.midi && Math.abs(x.start - end) < 1e-6);
+    const c = notes.find((x) => !x.grace && x !== n && x.hand === n.hand && (x.voice ?? 1) === (n.voice ?? 1) && x.midi === n.midi && Math.abs(x.start - end) < 1e-6);
     if (c) {
       c.tied = true;
       next.set(n, c);
@@ -452,14 +461,22 @@ export function buildPart(
   const rests: ScoreRest[] = [];
   const ghosts: ScoreNote[] = [];
   const mlen = (song.beats ?? 4) * 4;
+  const measureBeats = source.measures.map((m) => m.beats ?? song.beats ?? 4);
+  const measureLengths = source.measures.map((m, i) => m.duration ?? measureBeats[i] * 4);
+  const measureStarts = [0];
+  for (const len of measureLengths) {
+    if (!Number.isFinite(len) || len <= 0) throw new Error("Durata di battuta non valida");
+    measureStarts.push(measureStarts[measureStarts.length - 1] + len);
+  }
   source.measures.forEach((m, i) => {
-    notes.push(...parseVoice(m.rh, "R", i, i * mlen, 4, nums(m.rf), undefined, key, rests, mlen));
-    notes.push(...parseVoice(m.lh, "L", i, i * mlen, 2, nums(m.lf), song.lhPattern, key, rests, mlen));
-    if (m.rh2) notes.push(...parseVoice(m.rh2, "R", i, i * mlen, 4, nums(m.rf2), undefined, key, rests, mlen, 2));
-    if (m.lh2) notes.push(...parseVoice(m.lh2, "L", i, i * mlen, 2, nums(m.lf2), undefined, key, rests, mlen, 2));
-    if (m.ghost) ghosts.push(...parseVoice(m.ghost, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "pink" as const })));
-    if (m.ghost2) ghosts.push(...parseVoice(m.ghost2, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "yellow" as const })));
-    if (m.ghost3) ghosts.push(...parseVoice(m.ghost3, "L", i, i * mlen, 4, null, undefined, key, [], mlen).map((n) => ({ ...n, tone: "purple" as const })));
+    const start = measureStarts[i], len = measureLengths[i];
+    notes.push(...parseVoice(m.rh, "R", i, start, 4, nums(m.rf), undefined, key, rests, len));
+    notes.push(...parseVoice(m.lh, "L", i, start, 2, nums(m.lf), song.lhPattern, key, rests, len));
+    if (m.rh2) notes.push(...parseVoice(m.rh2, "R", i, start, 4, nums(m.rf2), undefined, key, rests, len, 2));
+    if (m.lh2) notes.push(...parseVoice(m.lh2, "L", i, start, 2, nums(m.lf2), undefined, key, rests, len, 2));
+    if (m.ghost) ghosts.push(...parseVoice(m.ghost, "L", i, start, 4, null, undefined, key, [], len).map((n) => ({ ...n, tone: "pink" as const })));
+    if (m.ghost2) ghosts.push(...parseVoice(m.ghost2, "L", i, start, 4, null, undefined, key, [], len).map((n) => ({ ...n, tone: "yellow" as const })));
+    if (m.ghost3) ghosts.push(...parseVoice(m.ghost3, "L", i, start, 4, null, undefined, key, [], len).map((n) => ({ ...n, tone: "purple" as const })));
   });
   notes.sort((a, b) => a.start - b.start || a.midi - b.midi);
   linkTies(notes);
@@ -469,8 +486,11 @@ export function buildPart(
     notes,
     ghosts,
     rests,
-    length: part.measures.length * mlen,
+    length: measureStarts[measureStarts.length - 1],
     mlen,
+    measureStarts,
+    measureLengths,
+    measureBeats,
     minMidi: Math.min(...midis),
     maxMidi: Math.max(...midis),
     key,
@@ -479,6 +499,18 @@ export function buildPart(
     measureCount: labels.filter((l) => l !== "Levare").length,
     pieceLabels,
   };
+}
+
+/** Battuta che contiene la posizione musicale, anche con levare o cambi di tempo. */
+export function measureAt(built: Pick<BuiltPart, "measureStarts">, pos: number): number {
+  const starts = built.measureStarts;
+  let lo = 0, hi = starts.length - 1;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (starts[mid] <= pos) lo = mid;
+    else hi = mid - 1;
+  }
+  return Math.max(0, Math.min(starts.length - 2, lo));
 }
 
 /** Brano completo: tutte le parti in sequenza */

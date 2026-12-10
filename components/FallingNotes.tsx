@@ -106,8 +106,8 @@ export function FallingNotes(p: Props) {
 
       // fuori dal loop
       if (loop) {
-        const a = yOf(loop[0] * built.mlen);
-        const b = yOf((loop[1] + 1) * built.mlen);
+        const a = yOf(built.measureStarts[loop[0]]);
+        const b = yOf(built.measureStarts[loop[1] + 1]);
         ctx.fillStyle = "rgba(2,6,23,0.6)";
         if (a < H) ctx.fillRect(0, a, W, H - a);
         if (b > 0) ctx.fillRect(0, 0, W, b);
@@ -115,9 +115,9 @@ export function FallingNotes(p: Props) {
 
       // linee di battuta e movimento + accordi
       for (let m = 0; m <= total; m++) {
-        const nb = built.mlen / 4;
+        const nb = m < total ? built.measureLengths[m] / 4 : 1;
         for (let beat = 0; beat < nb; beat++) {
-          const t = m * built.mlen + beat * 4;
+          const t = built.measureStarts[m] + beat * 4;
           const y = yOf(t);
           if (y < -20 || y > H + 2) continue;
           if (beat === 0) {

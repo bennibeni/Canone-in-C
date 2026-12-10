@@ -1,4 +1,5 @@
 import type { Song } from "../score";
+import { heyJudeCompleto } from "./hey-jude-completo";
 import { canone } from "./canone";
 import { autumnLeaves } from "./autumn-leaves";
 import { passacaglia } from "./passacaglia";
@@ -94,7 +95,7 @@ export { FOUR_CHORDS };
 /** «4 Chords Songs»: brani sui giri di «4 Chords» */
 export { FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS };
 /** brani trascritti da uno spartito stampato */
-export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito]);
+export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
 export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];

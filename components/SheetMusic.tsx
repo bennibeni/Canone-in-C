@@ -132,21 +132,22 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
       for (let r = 0; r < rows; r++) {
         const y = r * ROW_H;
         const ms = Array.from({ length: Math.min(perRow, total - r * perRow) }, (_, i) => r * perRow + i);
-        const usable = width - LEFT * 2 - firstExtra - (r === 0 ? timeExtra : 0);
+        const changesTime = (m: number) => m === 0 || built.measureBeats[m] !== built.measureBeats[m - 1];
+        const usable = width - LEFT * 2 - firstExtra - ms.filter(changesTime).length * timeExtra;
         const mw = usable / perRow;
         let x = LEFT;
         ms.forEach((m, i) => {
           const isFirst = i === 0;
-          const w = mw + (isFirst ? firstExtra + (r === 0 ? timeExtra : 0) : 0);
+          const w = mw + (isFirst ? firstExtra : 0) + (changesTime(m) ? timeExtra : 0);
           const treble = new Stave(x, y + TOP - 40, w);
           const bass = new Stave(x, y + TOP - 40 + GAP, w);
           if (isFirst) {
             treble.addClef("treble").addKeySignature(keySig);
             bass.addClef("bass").addKeySignature(keySig);
-            if (r === 0) {
-              treble.addTimeSignature(`${built.mlen / 4}/4`);
-              bass.addTimeSignature(`${built.mlen / 4}/4`);
-            }
+          }
+          if (changesTime(m)) {
+            treble.addTimeSignature(`${built.measureBeats[m]}/4`);
+            bass.addTimeSignature(`${built.measureBeats[m]}/4`);
           }
           if (m === total - 1) {
             treble.setEndBarType(VF.BarlineType.END);
@@ -276,7 +277,7 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
               // nel gruppo con pesi diversi (es. semiminima + croma) il numero di note non è il numero scritto
               return new Tuplet(arr.map((x) => x.sn), { numNotes: ti.num, notesOccupied: ti.occupied, bracketed: arr.some((x) => !(x.sn.getDuration() === "8" || x.sn.getDuration() === "16")) || arr.length < 2 });
             });
-            const voice = new Voice({ numBeats: built.mlen / 4, beatValue: 4 }).setMode(Voice.Mode.SOFT);
+            const voice = new Voice({ numBeats: built.measureLengths[m] / 4, beatValue: 4 }).setMode(Voice.Mode.SOFT);
             voice.addTickables(ticks);
             Accidental.applyAccidentals([voice], keySig);
             return { voice, notes, ticks, tuplets, ties };

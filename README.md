@@ -82,3 +82,17 @@ Ogni battuta deve sommare 16: in console compare un avviso se non torna.
    dove `beats` è il secondo di ogni movimento (4 per battuta). Per i reel a note che scendono gli script in
    `scripts/video-transcribe` ricavano note, ritmo, diteggiatura e `beats`.
 4. Aggiungi il brano a `SONGS` in `lib/songs/index.ts`: compare nel menu.
+
+## Hey Jude · arrangiamento completo
+
+Il brano è nella sezione **Dagli spartiti**, all'indirizzo `/hey-jude-completo`.
+È un arrangiamento distinto da Hey Jude della sezione Da MIDI: 63 battute e levare, tempo 78 BPM.
+La destra comprende melodia e accompagnamento su due voci, la sinistra il basso del pianoforte.
+Le battute 28 e 49 sono realmente in 2/4, senza pause aggiunte. Per il finale seleziona il loop 60–63.
+I dati sono in `lib/songs/hey-jude-completo.ts`.
+
+`Measure.beats` permette un cambio di tempo per una singola battuta; `Measure.duration` indica la durata
+in sedicesimi di un levare. Il tempo normale rimane `Song.beats`. I brani precedenti che non specificano
+queste proprietà mantengono le stesse durate. Controlli: `npx tsc --noEmit` e
+`node --test scripts/score/compatibility.test.cjs`. Impostando `SCORE_SOURCE` al percorso del modello
+musicale sorgente si verifica anche la corrispondenza esatta di tutte le note esportate.
