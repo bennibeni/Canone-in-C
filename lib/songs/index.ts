@@ -1,4 +1,18 @@
+import { walkOnTheWildSideMusescore } from "./musescore/walk-on-the-wild-side";
+import { crazyLittleThingCalledLoveMusescore } from "./musescore/crazy-little-thing-called-love";
+import { hitTheRoadJackMusescore } from "./musescore/hit-the-road-jack";
+import { sweetHomeChicagoMusescore } from "./musescore/sweet-home-chicago";
+import { singSingSingMusescore } from "./musescore/sing-sing-sing";
+import { moaninMusescore } from "./musescore/moanin";
+import { theThrillIsGoneMusescore } from "./musescore/the-thrill-is-gone";
+import { cantaloupeIslandMusescore } from "./musescore/cantaloupe-island";
 import type { Song } from "../score";
+import { moneyMusescore } from "./musescore/money";
+import { billieJeanMusescore } from "./musescore/billie-jean";
+import { sevenNationArmyMusescore } from "./musescore/seven-nation-army";
+import { soWhatMusescore } from "./musescore/so-what";
+import { chameleonMusescore } from "./musescore/chameleon";
+import { boomBoomMusescore } from "./musescore/boom-boom";
 import { heyJudeCompleto } from "./hey-jude-completo";
 import { canone } from "./canone";
 import { autumnLeaves } from "./autumn-leaves";
@@ -97,7 +111,10 @@ export { FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS };
 /** brani trascritti da uno spartito stampato */
 export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto]);
 
+/** Brani importati dai file MusicXML/MXL di MuseScore. */
+export const FROM_MUSESCORE: Song[] = byTitle([walkOnTheWildSideMusescore, crazyLittleThingCalledLoveMusescore, hitTheRoadJackMusescore, sweetHomeChicagoMusescore, singSingSingMusescore, moaninMusescore, theThrillIsGoneMusescore, cantaloupeIslandMusescore, moneyMusescore, billieJeanMusescore, sevenNationArmyMusescore, soWhatMusescore, chameleonMusescore, boomBoomMusescore]);
+
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
-export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE];
+export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE, ...FROM_MUSESCORE];
 
 export const getSong = (slug: string) => SONGS.find((s) => s.slug === slug);

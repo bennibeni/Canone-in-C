@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { KEYS, buildFull, buildPart, keyTonic, relativeKey, songTitle, transposeChord, withAltRight, type Song } from "@/lib/score";
+import { KEYS, buildFull, buildPart, keyTonic, modeName, relativeKey, songTitle, transposeChord, withAltRight, type Song } from "@/lib/score";
 import { getSong } from "@/lib/songs";
 import { SongMenu } from "./SongMenu";
 import { SongPickerButton } from "./SongPicker";
@@ -41,6 +41,7 @@ export default function SongApp({ slug }: { slug: string }) {
     [src, nParts, partIdx, tkey]
   );
   const hasAltRight = !!song.altLabel && built.part.measures.some((m) => m.rhAlt !== undefined);
+  const hasLyrics = useMemo(() => song.parts.some((p) => p.measures.some((m) => !!m.lyrics?.length)), [song]);
   const part = built.part;
 
   const [mode, setMode] = useState<Mode>("listen");
@@ -87,7 +88,7 @@ export default function SongApp({ slug }: { slug: string }) {
     } catch {}
   };
   const progression = useMemo(() => song.progression.map((c) => chordName(transposeChord(c, tkey), sys)), [song, tkey, sys]);
-  const keyLabel = (id: string) => `${chordName(keyTonic(song, id), sys)} ${song.mode === "minor" ? "minore" : "maggiore"}`;
+  const keyLabel = (id: string) => `${chordName(keyTonic(song, id), sys)} ${modeName(song)}`;
 
   useEffect(() => {
     setLoop(null);
@@ -361,6 +362,11 @@ export default function SongApp({ slug }: { slug: string }) {
                 </div>
               </div>
               <div className="border-t border-slate-800 bg-slate-900">
+                {hasLyrics && (
+                  <div className="min-h-14 border-b border-slate-800 px-4 py-3 text-center" aria-label="Testo della battuta corrente">
+                    {(built.part.measures[player.measure]?.lyrics ?? ['\u00a0']).map((line, i) => <p key={i} className="text-lg font-semibold text-slate-100">{line}</p>)}
+                  </div>
+                )}
                 <Keyboard
                   lo={lo}
                   hi={hi}

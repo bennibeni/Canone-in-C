@@ -29,6 +29,10 @@ const durLabel = (n: { dur: number; tuplet?: { num: number; written: number } })
 const TUPLET_NAME: Record<number, string> = { 3: "terzina", 5: "quintina", 6: "sestina", 7: "settimina" };
 
 const DUR_LABEL: Record<number, string> = {
+  0.25: "semifusa",
+  0.5: "biscroma",
+  0.75: "biscroma puntata",
+  1.5: "semicroma puntata",
   1: "semicroma",
   2: "croma",
   3: "croma puntata",
@@ -141,6 +145,7 @@ export function MeasureGrid({ built, measure, loop, sys, labelMode, live, onSele
                   ))
               )}
             </div>
+            {m.lyrics?.map((line, j) => <p key={j} className="mt-2 text-xs leading-relaxed text-slate-300">{line}</p>)}
           </button>
         );
       })}

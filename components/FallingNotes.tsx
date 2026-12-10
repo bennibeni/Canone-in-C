@@ -115,9 +115,12 @@ export function FallingNotes(p: Props) {
 
       // linee di battuta e movimento + accordi
       for (let m = 0; m <= total; m++) {
-        const nb = m < total ? built.measureLengths[m] / 4 : 1;
-        for (let beat = 0; beat < nb; beat++) {
-          const t = built.measureStarts[m] + beat * 4;
+        const len = m < total ? built.measureLengths[m] : 0;
+        const offsets = [0];
+        const pickupPhase = m < total && built.labels[m] === "Levare" ? len % 4 : 0;
+        for (let p = pickupPhase || 4; p < len; p += 4) offsets.push(p);
+        for (const [beat, offset] of offsets.entries()) {
+          const t = built.measureStarts[m] + offset;
           const y = yOf(t);
           if (y < -20 || y > H + 2) continue;
           if (beat === 0) {
@@ -132,11 +135,14 @@ export function FallingNotes(p: Props) {
             ctx.fillStyle = "rgba(148,163,184,0.10)";
             ctx.fillRect(0, y, W, 1);
           }
-          // accordi distribuiti in parti uguali della battuta (1 = sul primo movimento, 2 = sul primo e sul terzo…)
-          const chs = m < total ? built.part.measures[m].chords : [];
-          const slot = chs.length ? (beat * chs.length) / nb : -1;
-          if (m < total && chs.length && Number.isInteger(slot)) {
-            const ch = chs[slot];
+        }
+        // Rispetta gli attacchi armonici del file, anche sul levare di un movimento.
+        if (m < total) {
+          const row = built.part.measures[m];
+          row.chords.forEach((ch, slot) => {
+            const offset = row.chordOffsets?.[slot] ?? (slot * built.measureLengths[m]) / row.chords.length;
+            const y = yOf(built.measureStarts[m] + offset);
+            if (y < -20 || y > H + 2) return;
             const label = chordName(ch, sys);
             ctx.font = "700 13px ui-sans-serif, system-ui";
             const tw = ctx.measureText(label).width;
@@ -146,7 +152,7 @@ export function FallingNotes(p: Props) {
             ctx.fill();
             ctx.fillStyle = "#6ee7b7";
             ctx.fillText(label, x, y - 7.5);
-          }
+          });
         }
       }
 

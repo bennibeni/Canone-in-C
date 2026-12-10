@@ -96,3 +96,105 @@ in sedicesimi di un levare. Il tempo normale rimane `Song.beats`. I brani preced
 queste proprietà mantengono le stesse durate. Controlli: `npx tsc --noEmit` e
 `node --test scripts/score/compatibility.test.cjs`. Impostando `SCORE_SOURCE` al percorso del modello
 musicale sorgente si verifica anche la corrispondenza esatta di tutte le note esportate.
+
+## Da Musescore — Money
+
+La sezione **Da Musescore** contiene `Money` di Pink Floyd / Roger Waters, trascrizione pianistica
+di Anthenius, indirizzo `/money-musescore`. Il file originale è conservato in
+`public/scores/musescore/money-pink-floyd.mxl` e scaricabile dal brano.
+
+148 battute divise in quattro parti: intro e tema (1–52, 7/4), sezione in 4/4 (53–121), ripresa
+del tema (122–136, 7/4), finale (137–148, 4/4). La prima battuta dura due movimenti di pausa.
+Tempo 120 BPM, Si minore; lo Swing indicato nel file è attivo inizialmente e disattivabile.
+Sono conservate terzine, pause e legature, senza aggiungere sigle armoniche o diteggiature.
+Le dinamiche espressive del file non sono codificate nel modello delle note dell'app.
+
+Il titolo del campo MusicXML `work-title` è erroneamente «John Lennon - Imagine»; il titolo e
+i crediti visualizzati nell'intestazione della partitura sono invece Money / Pink Floyd /
+Roger Waters e hanno precedenza per questa importazione.
+
+Per rigenerare questo brano:
+
+```powershell
+python scripts/musicxml/import_musescore.py public/scores/musescore/money-pink-floyd.mxl lib/songs/musescore/money.ts
+```
+
+Controlli: `node --test scripts/score/money.test.cjs` e `npx tsc --noEmit`. Il test confronta
+gli intervalli sonori del MusicXML con quelli costruiti dal lettore, comprese le note legate.
+
+## Da Musescore — Billie Jean
+
+`/billie-jean-musescore`: Billie Jean di Michael Jackson, in Fa♯ minore, 4/4 e 117 BPM.
+Il file originale `public/scores/musescore/billie-jean.mxl` contiene 106 battute e un D.S. al Coda.
+La riproduzione completa segue 1–54 → 15–50 → 55–106, cioè 142 battute suonate, mantenendo i numeri
+originali nella griglia. Le cinque parti di studio sono introduzione (1–14), tema (15–50), raccordo
+(51–54), ripresa dal segno (15–50) e coda (55–106). Le prime due battute sono pause di entrambe le mani.
+
+Rigenerazione: `python scripts/musicxml/billie_jean.py public/scores/musescore/billie-jean.mxl lib/songs/musescore/billie-jean.ts`.
+Il comando verifica che i marcatori di navigazione siano quelli attesi. Il confronto indipendente con
+le note del file si esegue con `node --test scripts/score/billie-jean.test.cjs`.
+
+## Da Musescore — Seven Nation Army
+
+`/seven-nation-army-musescore`: Seven Nation Army dei White Stripes, arrangiamento pianistico di
+Nikodem Lorenz. Mi minore, notazione 2/2 (alla breve), semiminima = 118 come nel file originale.
+Le 69 battute scritte diventano 71 suonate: 1–2–1–3, 4–5–4–6, quindi 7–69. La griglia conserva i
+numeri dello spartito e le due voci per ciascuna mano mantengono le note tenute e il riff separati.
+
+Il modello usa `timeSignature` per mostrare il 2/2 senza modificare le durate in sedicesimi né il
+tempo espresso in semiminime. `Measure.sourceNumber` conserva i numeri originali nelle riprese.
+Il file è in `public/scores/musescore/seven-nation-army-arr-nikodem-lorenz.mxl`.
+
+Rigenerazione: `python -B scripts/musicxml/seven_nation_army.py public/scores/musescore/seven-nation-army-arr-nikodem-lorenz.mxl lib/songs/musescore/seven-nation-army.ts`.
+Verifica indipendente delle note: `node --test scripts/score/seven-nation-army.test.cjs`.
+
+## Da Musescore — So What
+
+`/so-what-musescore`: So What di Miles Davis, tema e trascrizione del solo, con 91 battute scritte
+in 4/4. Re dorico, senza alterazioni fisse. Il file non indica il tempo: 120 BPM è una proposta di
+studio modificabile. Swing e dinamiche espressive non sono applicati automaticamente.
+
+Il percorso dei ritornelli, verificato con `music21.repeat.Expander`, è 1–9, 2–8, 10–91, poi una seconda
+volta l'intero percorso: 196 battute eseguite. Le sei parti separano il tema (con prima/seconda volta),
+le battute 26–58 e 59–91 dell'assolo, e le rispettive riprese. La numerazione rimane quella originale.
+
+`Measure.chordOffsets` conserva i cambi di accordo non equidistanti: per esempio Em7 al sedicesimo 8
+e Dm7 al 14, dopo N.C. all'inizio. Le sigle successive restano valide fino al cambio indicato nel file.
+Il modo `dorian` mostra correttamente Re dorico nel selettore della tonalità, senza cambiare l'armatura.
+
+File originale: `public/scores/musescore/so-what.mxl`.
+Rigenerazione: `python -B scripts/musicxml/so_what.py public/scores/musescore/so-what.mxl lib/songs/musescore/so-what.ts`.
+Verifica indipendente: `node --test scripts/score/so-what.test.cjs`.
+
+## Da Musescore — Chameleon
+
+`/chameleon-musescore`: Chameleon per tastiera, trascrizione di Alex Allen (2018); il file accredita
+Herbie Hancock e Paul Jackson. 74 battute scritte in 4/4, Si♭ dorico (quattro bemolli).
+Il tempo non è indicato: la base di studio proposta è 100 BPM, modificabile.
+
+I ritornelli 27–34, 35–38, 57–58 e 59–62 si eseguono due volte: 92 battute suonate, in quattro parti.
+Le annotazioni B/C, Solo, End Of Keyboard Solo e Drum+Bass Solo sono codificate nel file come
+elementi harmony ma sono etichette di sezione; non vengono trasformate in accordi di Si o Do maggiore.
+Le 57–58 contengono il basso con la destra in pausa, per improvvisare. Le 69–74 sono completamente
+vuote di note: le pause si conservano, senza inventare un assolo di batteria o basso.
+
+File originale: `public/scores/musescore/chameleon-herbie-hancock.mxl`.
+Rigenerazione: `python -B scripts/musicxml/chameleon.py public/scores/musescore/chameleon-herbie-hancock.mxl lib/songs/musescore/chameleon.ts`.
+Verifica indipendente: `node --test scripts/score/chameleon.test.cjs`.
+
+## Da Musescore — Boom Boom, con basso aggiunto
+
+`/boom-boom-musescore`: Boom Boom di John Lee Hooker, melodia e testo dal lead sheet, con basso
+di studio aggiunto alla sinistra. Tempo del file: semiminima = 152, in 4/4.
+Il basso alterna fondamentale e quinta in semiminime: C2–G2 su C/C6, F2–C3 su F7, G2–D3 su G7.
+Segue l'accordo scritto, valido fino al successivo. Il levare senza accordo resta senza basso.
+
+I 41 elementi scritti (levare 0 e battute 1–40) diventano 74 elementi con le ripetizioni:
+0–25, 14–25, 14–24, 26–38, 27–36, 39–40. Le tre strofe usano il rispettivo testo del file.
+I testi sono mostrati sopra la tastiera e nelle battute tramite `Measure.lyrics`.
+Le durate incomplete 14, 4 e 12 sedicesimi delle misure 0, 12 e 13 sono conservate.
+Il metronomo segue i movimenti effettivi dopo il levare, anziché una griglia assoluta a quarti.
+
+File originale: `public/scores/musescore/boom-boom-john-lee-hooker-lead-sheet-with-lyrics.mxl`.
+Rigenerazione: `python -B scripts/musicxml/boom_boom.py public/scores/musescore/boom-boom-john-lee-hooker-lead-sheet-with-lyrics.mxl lib/songs/musescore/boom-boom.ts`.
+Test di melodia, basso, testo e ritmo: `node --test scripts/score/boom-boom.test.cjs`.

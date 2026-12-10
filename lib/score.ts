@@ -95,7 +95,9 @@ function tokenize(src: string, defDur: number, where: string): Token[] {
     if (m[3]) {
       if (m[3].includes("[") || m[3].includes("]")) throw new Error(`${where}: gruppo scritto male: ${m[3]}`);
       const [pitches, d] = m[3].split(":");
-      out.push({ pitches, ticks: (d ? parseInt(d) : defDur) * TICK });
+      const duration = d ? Number(d) : defDur;
+      if (!Number.isFinite(duration) || duration <= 0 || !Number.isSafeInteger(duration * TICK)) throw new Error(`Durata non valida: ${d}`);
+      out.push({ pitches, ticks: duration * TICK });
       continue;
     }
     const total = parseInt(m[2]) * TICK;
@@ -116,12 +118,20 @@ function tokenize(src: string, defDur: number, where: string): Token[] {
 }
 
 export interface Measure {
+  /** Indicazione scritta del metro (es. 2/2); i tempi del lettore restano in semiminime. */
+  timeSignature?: string;
+  /** Numero nello spartito sorgente, anche quando una ripresa lo fa comparire più volte. */
+  sourceNumber?: number;
   /** Movimenti della singola battuta; se assente usa Song.beats. */
   beats?: number;
   /** Durata effettiva in sedicesimi, per un levare incompleto. Non cambia l'indicazione di tempo. */
   duration?: number;
   /** accordi della battuta, distribuiti in parti uguali (1 = tutta la battuta, 2 = mezza ciascuno) */
   chords: string[];
+  /** Attacchi degli accordi in sedicesimi dalla battuta; se assenti sono equidistanti. */
+  chordOffsets?: number[];
+  /** Testo associato alla battuta (le strofe delle ripetizioni possono avere righe diverse). */
+  lyrics?: string[];
   rh: string;
   lh: string;
   /** diteggiatura della mano destra: un numero per ogni nota o accordo di `rh` (pause escluse) */
@@ -188,6 +198,8 @@ export interface Arranger {
 }
 
 export interface Song {
+  /** Metro scritto, se diverso dall'indicazione in semiminime ricavata da beats. */
+  timeSignature?: string;
   slug: string;
   title: string;
   /** il titolo mostra la tonalità ("Canone in Do") */
@@ -197,7 +209,7 @@ export interface Song {
   /** autore dell'arrangiamento e dei video, mostrato con i suoi link */
   arranger?: Arranger;
   /** maggiore o minore: cambia solo il nome mostrato della tonalità */
-  mode: "major" | "minor";
+  mode: "major" | "minor" | "dorian";
   /** tonalità (maggiore relativa) in cui sono registrati i video */
   videoKey: string;
   /** tonalità (maggiore relativa) in cui sono scritte le note dei dati (default "C") */
@@ -207,7 +219,7 @@ export interface Song {
   /** diteggiatura ciclica della sinistra quando la battuta non ha `lf` */
   lhPattern?: number[];
   /** raccolta del menu: "facili" = sezione «Brani facili», "blues" = sezione «Blues», "standards" = sezione «Standards», "midi" = sezione «Da MIDI» (default: brani principali) */
-  collection?: "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti" | "riffs" | "esercizi" | "fourchords" | "fourchordsongs" | "threechordsongs" | "twochordsongs";
+  collection?: "facili" | "blues" | "boogies" | "standards" | "midi" | "spartiti" | "musescore" | "riffs" | "esercizi" | "fourchords" | "fourchordsongs" | "threechordsongs" | "twochordsongs";
   /** «Triplet feel»: le crome scritte dritte si suonano lunga-corta (opzione «Swing», attiva di default) */
   swing?: boolean;
   /** registrazione dell'esecuzione (percorso in /public), mostrata con un lettore audio */
@@ -408,6 +420,7 @@ export interface BuiltPart {
   measureLengths: number[];
   /** Indicazione di tempo per ciascuna battuta, indipendente dalla durata del levare. */
   measureBeats: number[];
+  measureSignatures: string[];
   /** nome di ogni battuta da mostrare ("Levare", "1", "2", …) */
   labels: string[];
   /** battute vere (levare escluso) */
@@ -419,7 +432,7 @@ export interface BuiltPart {
 /** nomi delle battute; `inPiece` = numerazione del brano completo (da firstMeasure), altrimenti da 1 */
 const measureLabels = (p: Part, inPiece = false) => {
   const first = inPiece ? (p.firstMeasure ?? 1) : 1;
-  return p.measures.map((_, i) => (p.pickup ? (i === 0 ? "Levare" : String(i + first - 1)) : String(i + first)));
+  return p.measures.map((m, i) => m.sourceNumber !== undefined ? String(m.sourceNumber) : (p.pickup ? (i === 0 ? "Levare" : String(i + first - 1)) : String(i + first)));
 };
 
 /** collega le note con "_" alla nota uguale che le segue subito dopo e calcola la durata tenuta */
@@ -462,6 +475,7 @@ export function buildPart(
   const ghosts: ScoreNote[] = [];
   const mlen = (song.beats ?? 4) * 4;
   const measureBeats = source.measures.map((m) => m.beats ?? song.beats ?? 4);
+  const measureSignatures = source.measures.map((m, i) => m.timeSignature ?? song.timeSignature ?? `${measureBeats[i]}/4`);
   const measureLengths = source.measures.map((m, i) => m.duration ?? measureBeats[i] * 4);
   const measureStarts = [0];
   for (const len of measureLengths) {
@@ -491,6 +505,7 @@ export function buildPart(
     measureStarts,
     measureLengths,
     measureBeats,
+    measureSignatures,
     minMidi: Math.min(...midis),
     maxMidi: Math.max(...midis),
     key,
@@ -511,6 +526,24 @@ export function measureAt(built: Pick<BuiltPart, "measureStarts">, pos: number):
     else hi = mid - 1;
   }
   return Math.max(0, Math.min(starts.length - 2, lo));
+}
+
+/** Click sul movimento reale, anche dopo un levare che dura una mezza pulsazione. */
+export function metronomeEvents(built: BuiltPart, from: number, to: number) {
+  const out: { pos: number; strong: boolean }[] = [];
+  const phase = built.labels[0] === "Levare" ? built.measureLengths[0] % 4 : 0;
+  for (let p = Math.ceil((from - phase) / 4) * 4 + phase; p < Math.min(0, to); p += 4) {
+    out.push({ pos: p, strong: (p - phase) % built.mlen === 0 });
+  }
+  if (to <= 0) return out;
+  for (let i = measureAt(built, Math.max(0, from)); i < built.measureLengths.length && built.measureStarts[i] < to; i++) {
+    const pickup = built.labels[i] === "Levare";
+    const offset = pickup ? built.measureLengths[i] % 4 : 0;
+    for (let p = built.measureStarts[i] + offset; p < built.measureStarts[i + 1] && p < to; p += 4) {
+      if (p >= Math.max(0, from)) out.push({ pos: p, strong: !pickup && p === built.measureStarts[i] });
+    }
+  }
+  return out;
 }
 
 /** Brano completo: tutte le parti in sequenza */
@@ -538,12 +571,18 @@ export function buildFull(song: Song, key: KeyDef = KEYS[0]): BuiltPart {
 const RELATIVE_MINOR: Record<string, string> = {
   C: "A", Db: "Bb", D: "B", Eb: "C", E: "C#", F: "D", "F#": "D#", G: "E", Ab: "F", A: "F#", Bb: "G", B: "G#",
 };
+const DORIAN_TONIC: Record<string, string> = {
+  C: "D", Db: "Eb", D: "E", Eb: "F", E: "F#", F: "G", "F#": "G#", G: "A", Ab: "Bb", A: "B", Bb: "C", B: "C#",
+};
+export function modeName(song: Pick<Song, "mode">) {
+  return song.mode === "dorian" ? "dorico" : song.mode === "minor" ? "minore" : "maggiore";
+}
 export function keyTonic(song: Song, keyId: string) {
-  return song.mode === "minor" ? RELATIVE_MINOR[keyId] : keyId;
+  return song.mode === "dorian" ? DORIAN_TONIC[keyId] : song.mode === "minor" ? RELATIVE_MINOR[keyId] : keyId;
 }
 
 /** titolo mostrato: "Canone in Do", "Preludio in Mi minore" (nei nomi italiani, tonalità dei dati se non indicata) */
 export function songTitle(song: Song, keyName: (tonic: string) => string, keyId = song.baseKey ?? "C") {
   if (!song.titleWithKey) return song.title;
-  return `${song.title} in ${keyName(keyTonic(song, keyId))}${song.mode === "minor" ? " minore" : ""}`;
+  return `${song.title} in ${keyName(keyTonic(song, keyId))}${song.mode === "major" ? "" : ` ${modeName(song)}`}`;
 }

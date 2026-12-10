@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BuiltPart, GhostTone, Hand, ScoreNote } from "@/lib/score";
-import { measureAt } from "@/lib/score";
+import { measureAt, metronomeEvents } from "@/lib/score";
 import { getCtx, playClick, playNote, resumeAudio } from "@/lib/audio";
 
 export type Mode = "listen" | "wait";
@@ -255,12 +255,10 @@ export function usePlayer(opts: PlayerOptions) {
           }
         }
         if (metronome || from < start) {
-          for (let b = Math.ceil(from / 4) * 4; b < horizon; b += 4) {
-            if (!metronome && b >= start) break;
-            const when = anchorCtx.current + (W(b) - W(anchorPos.current)) / rate;
-            const score = o.current.built;
-            const downbeat = b < 0 ? b % score.mlen === 0 : score.measureStarts.includes(b);
-            playClick(when, downbeat);
+          for (const beat of metronomeEvents(built, from, horizon)) {
+            if (!metronome && beat.pos >= start) break;
+            const when = anchorCtx.current + (W(beat.pos) - W(anchorPos.current)) / rate;
+            playClick(when, beat.strong);
           }
         }
         scheduledUpTo.current = horizon;

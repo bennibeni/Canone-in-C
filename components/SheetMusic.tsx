@@ -20,7 +20,7 @@ interface Props {
 }
 
 // durata in sedicesimi → durata VexFlow
-const VF_DUR: Record<number, string> = { 1: "16", 2: "8", 3: "8d", 4: "q", 6: "qd", 8: "h", 12: "hd", 16: "w" };
+import { VF_DUR } from "@/lib/notation";
 
 const TOP = 78; // spazio sopra il pentagramma di violino (tagli addizionali)
 const GAP = 118; // distanza tra violino e basso
@@ -132,7 +132,7 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
       for (let r = 0; r < rows; r++) {
         const y = r * ROW_H;
         const ms = Array.from({ length: Math.min(perRow, total - r * perRow) }, (_, i) => r * perRow + i);
-        const changesTime = (m: number) => m === 0 || built.measureBeats[m] !== built.measureBeats[m - 1];
+        const changesTime = (m: number) => m === 0 || built.measureSignatures[m] !== built.measureSignatures[m - 1];
         const usable = width - LEFT * 2 - firstExtra - ms.filter(changesTime).length * timeExtra;
         const mw = usable / perRow;
         let x = LEFT;
@@ -146,8 +146,8 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
             bass.addClef("bass").addKeySignature(keySig);
           }
           if (changesTime(m)) {
-            treble.addTimeSignature(`${built.measureBeats[m]}/4`);
-            bass.addTimeSignature(`${built.measureBeats[m]}/4`);
+            treble.addTimeSignature(built.measureSignatures[m]);
+            bass.addTimeSignature(built.measureSignatures[m]);
           }
           if (m === total - 1) {
             treble.setEndBarType(VF.BarlineType.END);
@@ -187,7 +187,7 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
             const notes = groups.map((g) => {
               g.sort((a, b) => a.midi - b.midi);
               const wd = writtenDur(g[0]);
-              const pieces = g[0].tuplet || !Number.isInteger(wd) ? [wd] : tiedPieces(g[0].start, wd);
+              const pieces = g[0].tuplet || !Number.isInteger(wd) ? [wd] : tiedPieces(g[0].start - built.measureStarts[m], wd);
               const mk = (d: number) => {
                 const vd = VF_DUR[d] ?? "8";
                 const x = new StaveNote({ keys: g.map((n) => vfKey(n.label)), duration: vd, clef, ...stem });
@@ -277,7 +277,8 @@ export function SheetMusic({ built, live, measure, playing, labelMode, loop, onS
               // nel gruppo con pesi diversi (es. semiminima + croma) il numero di note non è il numero scritto
               return new Tuplet(arr.map((x) => x.sn), { numNotes: ti.num, notesOccupied: ti.occupied, bracketed: arr.some((x) => !(x.sn.getDuration() === "8" || x.sn.getDuration() === "16")) || arr.length < 2 });
             });
-            const voice = new Voice({ numBeats: built.measureLengths[m] / 4, beatValue: 4 }).setMode(Voice.Mode.SOFT);
+            // Il metro nominale deve essere intero; SOFT ammette levare e misure incomplete.
+            const voice = new Voice(built.measureSignatures[m]).setMode(Voice.Mode.SOFT);
             voice.addTickables(ticks);
             Accidental.applyAccidentals([voice], keySig);
             return { voice, notes, ticks, tuplets, ties };
