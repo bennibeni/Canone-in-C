@@ -44,8 +44,11 @@ export function spelledName(spelled: string, sys: NameSystem, withOctave = false
   return withOctave ? base + m[3] : base;
 }
 
-/** Accordo scritto come "C", "F#m", "Bb": in italiano "Do", "Fa♯m", "Si♭" */
-export function chordName(ch: string, sys: NameSystem) {
+/** Accordo scritto come "C", "F#m", "Bb", "D/F#": in italiano "Do", "Fa♯m", "Si♭", "Re/Fa♯"
+ *  (anche il basso dopo la barra viene tradotto) */
+export function chordName(ch: string, sys: NameSystem): string {
+  const slash = /^(.+)\/([A-G](?:##|#|bb|b)?)$/.exec(ch);
+  if (slash) return `${chordName(slash[1], sys)}/${chordName(slash[2], sys)}`;
   const m = /^([A-G])(##|#|bb|b)?(.*)$/.exec(ch);
   if (!m) return ch;
   const l = LETTERS_EN.indexOf(m[1]);

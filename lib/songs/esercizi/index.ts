@@ -24,6 +24,10 @@ import { modi2 } from "./modes-2";
 import { upperStructures } from "./upper-structures";
 import { blockChords } from "./block-chords";
 import { stride1 } from "./stride-1";
+import { progressioneLinda } from "./progressione-di-linda";
+import { progressioneDominanti } from "./progressione-dominanti-secondarie";
+import { progressioneIvMinore } from "./progressione-iv-minore";
+import { triadiRivoltiDoMaggiore } from "./triadi-rivolti-do-maggiore";
 
 /** sezione «Esercizi»: studi tecnici e pattern da applicare ai brani */
-export const ESERCIZI: Song[] = [variazioniManoSinistra, basso13568, cinqueStili, minoreArmonica, turnarounds, straightSwung, standByMe, theBlues, pentatonica, misolidio, modalJazz, turnarounds2, estensioni, iiVI, diminuiti, autumnEsercizi, rootless, teoriaDiminuita, tritono, blues2, rhythmChanges, modi2, upperStructures, blockChords, stride1];
+export const ESERCIZI: Song[] = [variazioniManoSinistra, basso13568, cinqueStili, minoreArmonica, turnarounds, straightSwung, standByMe, theBlues, pentatonica, misolidio, modalJazz, turnarounds2, estensioni, iiVI, diminuiti, autumnEsercizi, rootless, teoriaDiminuita, tritono, blues2, rhythmChanges, modi2, upperStructures, blockChords, stride1, progressioneLinda, progressioneDominanti, progressioneIvMinore, triadiRivoltiDoMaggiore];
