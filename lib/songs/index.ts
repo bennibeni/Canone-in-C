@@ -1,4 +1,5 @@
 import { walkOnTheWildSideMusescore } from "./musescore/walk-on-the-wild-side";
+import { greensleevesSpartito } from "./greensleeves-spartito";
 import { crazyLittleThingCalledLoveMusescore } from "./musescore/crazy-little-thing-called-love";
 import { hitTheRoadJackMusescore } from "./musescore/hit-the-road-jack";
 import { sweetHomeChicagoMusescore } from "./musescore/sweet-home-chicago";
@@ -109,7 +110,7 @@ export { FOUR_CHORDS };
 /** «4 Chords Songs»: brani sui giri di «4 Chords» */
 export { FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS };
 /** brani trascritti da uno spartito stampato */
-export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto]);
+export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto, greensleevesSpartito]);
 
 /** Brani importati dai file MusicXML/MXL di MuseScore. */
 export const FROM_MUSESCORE: Song[] = byTitle([walkOnTheWildSideMusescore, crazyLittleThingCalledLoveMusescore, hitTheRoadJackMusescore, sweetHomeChicagoMusescore, singSingSingMusescore, moaninMusescore, theThrillIsGoneMusescore, cantaloupeIslandMusescore, moneyMusescore, billieJeanMusescore, sevenNationArmyMusescore, soWhatMusescore, chameleonMusescore, boomBoomMusescore]);
