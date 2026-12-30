@@ -1,5 +1,12 @@
 import { walkOnTheWildSideMusescore } from "./musescore/walk-on-the-wild-side";
 import { greensleevesSpartito } from "./greensleeves-spartito";
+import { amazingGraceSpartito } from "./amazing-grace-spartito";
+import { ohSusannaSpartito } from "./oh-susanna-spartito";
+import { furEliseFacileSpartito } from "./fur-elise-facile-spartito";
+import { marciaNuzialeSpartito } from "./marcia-nuziale-spartito";
+import { ninnaNannaBrahmsSpartito } from "./ninna-nanna-brahms-spartito";
+import { theEntertainerVideo } from "./the-entertainer-video";
+import { theMarinesHymnSpartito } from "./the-marines-hymn-spartito";
 import { crazyLittleThingCalledLoveMusescore } from "./musescore/crazy-little-thing-called-love";
 import { hitTheRoadJackMusescore } from "./musescore/hit-the-road-jack";
 import { sweetHomeChicagoMusescore } from "./musescore/sweet-home-chicago";
@@ -83,6 +90,7 @@ import { SALERNO } from "./salerno";
 import { BLUES } from "./blues";
 import { RIFFS } from "./blues-riffs";
 import { ESERCIZI } from "./esercizi";
+import { SCALES } from "./scales";
 import { FOUR_CHORDS } from "./four-chords";
 import { CHORD_SONGS, FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS } from "./four-chords-songs";
 
@@ -105,17 +113,19 @@ export const FROM_MIDI: Song[] = byTitle([emozioni, quannoChiove, heyJude, godfa
 export { RIFFS };
 /** «Esercizi»: pattern e studi tecnici */
 export { ESERCIZI };
+/** «Scales»: scale e diteggiature per lo studio tecnico. */
+export { SCALES };
 /** «4 Chords»: giri di quattro accordi e modi di suonarli */
 export { FOUR_CHORDS };
 /** «4 Chords Songs»: brani sui giri di «4 Chords» */
 export { FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS };
 /** brani trascritti da uno spartito stampato */
-export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto, greensleevesSpartito]);
+export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto, greensleevesSpartito, amazingGraceSpartito, ohSusannaSpartito, furEliseFacileSpartito, marciaNuzialeSpartito, ninnaNannaBrahmsSpartito, theEntertainerVideo, theMarinesHymnSpartito]);
 
 /** Brani importati dai file MusicXML/MXL di MuseScore. */
 export const FROM_MUSESCORE: Song[] = byTitle([walkOnTheWildSideMusescore, crazyLittleThingCalledLoveMusescore, hitTheRoadJackMusescore, sweetHomeChicagoMusescore, singSingSingMusescore, moaninMusescore, theThrillIsGoneMusescore, cantaloupeIslandMusescore, moneyMusescore, billieJeanMusescore, sevenNationArmyMusescore, soWhatMusescore, chameleonMusescore, boomBoomMusescore]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
-export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE, ...FROM_MUSESCORE];
+export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...SCALES, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE, ...FROM_MUSESCORE];
 
 export const getSong = (slug: string) => SONGS.find((s) => s.slug === slug);

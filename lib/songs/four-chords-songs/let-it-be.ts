@@ -1,10 +1,10 @@
 // «Let It Be» (Lennon/McCartney) sul giro Do – Sol – Lam – Fa di «4 Chords».
-// Melodia e accordi presi dalla versione «Dagli spartiti» (lib/songs/let-it-be-spartito.ts), battuta per battuta:
+// Melodia e accordi dal precedente spartito (lib/songs/let-it-be-lead-sheet.ts), battuta per battuta:
 // levare, strofa, ritornello con i due finali già sviluppati e chiusura strumentale.
 import { fourChordSong } from "./build";
-import { letItBeSpartito } from "../let-it-be-spartito";
+import { letItBeLeadSheet } from "../let-it-be-lead-sheet";
 
-const source = letItBeSpartito.parts.flatMap((p) => p.measures);
+const source = letItBeLeadSheet.parts.flatMap((p) => p.measures);
 
 // diteggiatura della destra, una stringa per battuta (le pause non contano)
 const RF = [
@@ -67,7 +67,7 @@ export const letItBe4 = fourChordSong({
   slug: "4cs-let-it-be",
   title: "Let It Be",
   composer: "John Lennon / Paul McCartney",
-  credit: "Melodia e accordi dalla versione «Dagli spartiti»; accompagnamenti della sinistra e diteggiature proposti",
+  credit: "Melodia e accordi dal precedente spartito; accompagnamenti della sinistra e diteggiature proposti",
   giro: ["C", "G", "Am", "F"],
   tempo: 76,
   style: "ballata",
@@ -78,6 +78,6 @@ export const letItBe4 = fourChordSong({
   tips: [
     "Strofa sul giro Do – Sol – Lam – Fa, un accordo per battuta; nel ritornello compaiono Lam – Sol – Fa – Do.",
     "Il brano è già sviluppato per intero: strofa, ritornello con il primo finale, ripresa e ritornello con il secondo finale, poi quattro battute strumentali.",
-    "La melodia è quella della versione «Dagli spartiti»: se la correggi lì, cambia anche qui.",
+    "La melodia deriva dal precedente spartito ed è indipendente dalla nuova versione video in «Dagli spartiti».",
   ],
 });
