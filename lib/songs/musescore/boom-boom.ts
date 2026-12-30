@@ -28,6 +28,7 @@ export const boomBoomMusescore: Song = {
     }
   ],
   "fullTips": [
+    "Diteggiature proposte per lo studio nella tonalità originale: 1 = pollice, 5 = mignolo. Alla sinistra usa 5 sulla fondamentale e 1 sulla quinta; le note legate mantengono lo stesso dito. Le indicazioni non provengono dal lead sheet.",
     "4/4, semiminima = 152, come nel file. La melodia originale resta alla destra.",
     "Basso aggiunto: Do2–Sol2 su Do/Do6, Fa2–Do3 su Fa7 e Sol2–Re3 su Sol7, alternati in semiminime. Il levare iniziale resta senza basso perché non ha un accordo indicato.",
     "Le tre strofe e le prime/seconde volte finali sono già sviluppate; i numeri rimangono quelli dello spartito.",
@@ -51,7 +52,9 @@ export const boomBoomMusescore: Song = {
           "chords": [],
           "rh": "F#4:2 G4:2 Bb4:2 F4:2 Eb4:2 C4:2 Bb3:2",
           "lh": "r:12 r:2",
-          "duration": 14
+          "duration": 14,
+          "lf": "",
+          "rf": "2 3 5 3 2 1 4"
         },
         {
           "chords": [
@@ -59,7 +62,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "C4:4 E3+G3:4 F3+A3:4 G3+Bb3:4",
           "lh": "C2:4 G2:4 C2:4 G2:4",
-          "sourceNumber": 1
+          "sourceNumber": 1,
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -67,7 +72,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "E3+G3:2 C4:2 Eb4:2 F#4:2 F4:2 Eb4:2 C4:2 Bb3:2",
           "lh": "C2:4 G2:4 C2:4 G2:4",
-          "sourceNumber": 2
+          "sourceNumber": 2,
+          "lf": "5 1 5 1",
+          "rf": "1/3 2 3 5 4 3 1 4"
         },
         {
           "chords": [
@@ -75,7 +82,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "C4:4 E3+G3:4 F3+A3:4 G3+Bb3:4",
           "lh": "C2:4 G2:4 C2:4 G2:4",
-          "sourceNumber": 3
+          "sourceNumber": 3,
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -83,7 +92,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "E3+G3:2 F#4:2 G4:2 Bb4:2 F4:2 Eb4:2 C4:2 A3:2",
           "lh": "C2:4 G2:4 C2:4 G2:4",
-          "sourceNumber": 4
+          "sourceNumber": 4,
+          "lf": "5 1 5 1",
+          "rf": "1/3 2 3 5 3 2 1 3"
         },
         {
           "chords": [
@@ -91,7 +102,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "F3:2 r:2 A3+C4:4 Bb3+D4:4 C4+Eb4:4",
           "lh": "F2:4 C3:4 F2:4 C3:4",
-          "sourceNumber": 5
+          "sourceNumber": 5,
+          "lf": "5 1 5 1",
+          "rf": "1 1/3 2/4 3/5"
         },
         {
           "chords": [
@@ -99,7 +112,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "A3+C4:2 C4:2 Eb4:2 F#4:2 F4:2 Eb4:2 C4:2 Bb3:2",
           "lh": "F2:4 C3:4 F2:4 C3:4",
-          "sourceNumber": 6
+          "sourceNumber": 6,
+          "lf": "5 1 5 1",
+          "rf": "1/2 2 3 5 4 3 1 4"
         },
         {
           "chords": [
@@ -107,7 +122,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "C4:4 E3+G3:4 F3+A3:4 G3+Bb3:4",
           "lh": "C2:4 G2:4 C2:4 G2:4",
-          "sourceNumber": 7
+          "sourceNumber": 7,
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -115,7 +132,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "E3+G3:2 F#4:2 G4:2 Bb4:2 F4:2 Eb4:2 C4:2 Eb4:2",
           "lh": "C2:4 G2:4 C2:4 G2:4",
-          "sourceNumber": 8
+          "sourceNumber": 8,
+          "lf": "5 1 5 1",
+          "rf": "1/3 2 3 5 3 2 1 2"
         },
         {
           "chords": [
@@ -123,7 +142,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "G4:2 r:2 B3+D4:4 C4+E4:4 D4+F4:4",
           "lh": "G2:4 D3:4 G2:4 D3:4",
-          "sourceNumber": 9
+          "sourceNumber": 9,
+          "lf": "5 1 5 1",
+          "rf": "4 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -131,7 +152,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "A3+C4:2 G3:2 A3:2 C4:2 Eb4:4 Eb4:4",
           "lh": "F2:4 C3:4 F2:4 C3:4",
-          "sourceNumber": 10
+          "sourceNumber": 10,
+          "lf": "5 1 5 1",
+          "rf": "1/2 1 2 3 5 5"
         },
         {
           "chords": [
@@ -139,7 +162,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "C4:4 E3+G3:4 F3+A3:4 G3+Bb3:4",
           "lh": "C2:4 G2:4 C2:4 G2:4",
-          "sourceNumber": 11
+          "sourceNumber": 11,
+          "lf": "5 1 5 1",
+          "rf": "4 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -148,7 +173,9 @@ export const boomBoomMusescore: Song = {
           "rh": "E3+G3:4",
           "lh": "C2:4",
           "sourceNumber": 12,
-          "duration": 4
+          "duration": 4,
+          "lf": "5",
+          "rf": "1/3"
         },
         {
           "chords": [
@@ -160,7 +187,9 @@ export const boomBoomMusescore: Song = {
           "duration": 12,
           "lyrics": [
             "BOOM, BOOM, BOOM,"
-          ]
+          ],
+          "lf": "5 1 5",
+          "rf": "1 2 3"
         }
       ]
     },
@@ -185,7 +214,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 14,
           "lyrics": [
             "BOOM,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "5"
         },
         {
           "chords": [
@@ -196,7 +227,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 15,
           "lyrics": [
             "gonna shoot you right"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 1 3 1 3"
         },
         {
           "chords": [
@@ -207,7 +240,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 16,
           "lyrics": [
             "down;"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -218,7 +253,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 17,
           "lyrics": [
             "Take you in my"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 3 1 3 3"
         },
         {
           "chords": [
@@ -229,7 +266,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 18,
           "lyrics": [
             "arms,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -240,7 +279,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 19,
           "lyrics": [
             "I'm in love with"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/3 5 3 5 4"
         },
         {
           "chords": [
@@ -251,7 +292,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 20,
           "lyrics": [
             "you."
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -262,7 +305,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 21,
           "lyrics": [
             "Love that is true,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/3 3 3 3 5"
         },
         {
           "chords": [
@@ -270,7 +315,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "B4:4 B3+D4:4 C4+E4:4 D4+F4:4",
           "lh": "G2:4 D3:4 G2:4 D3:4",
-          "sourceNumber": 22
+          "sourceNumber": 22,
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -281,7 +328,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 23,
           "lyrics": [
             "BOOM, BOOM, BOOM,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 2 3 4"
         },
         {
           "chords": [
@@ -292,7 +341,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 24,
           "lyrics": [
             "BOOM."
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 2/4 1/3 2/4"
         },
         {
           "chords": [
@@ -303,7 +354,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 25,
           "lyrics": [
             "I like the way you"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 3 3 1 3 3"
         }
       ]
     },
@@ -328,7 +381,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 14,
           "lyrics": [
             "walk,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "5"
         },
         {
           "chords": [
@@ -339,7 +394,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 15,
           "lyrics": [
             "I like the way you"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 1 3 1 3"
         },
         {
           "chords": [
@@ -350,7 +407,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 16,
           "lyrics": [
             "talk."
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -361,7 +420,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 17,
           "lyrics": [
             "When you walk that"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 3 1 3 3"
         },
         {
           "chords": [
@@ -372,7 +433,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 18,
           "lyrics": [
             "walk,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -383,7 +446,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 19,
           "lyrics": [
             "And you talke that"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/3 5 3 5 4"
         },
         {
           "chords": [
@@ -394,7 +459,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 20,
           "lyrics": [
             "talk,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -405,7 +472,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 21,
           "lyrics": [
             "You knock me out,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/3 3 3 3 5"
         },
         {
           "chords": [
@@ -413,7 +482,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "B4:4 B3+D4:4 C4+E4:4 D4+F4:4",
           "lh": "G2:4 D3:4 G2:4 D3:4",
-          "sourceNumber": 22
+          "sourceNumber": 22,
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -424,7 +495,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 23,
           "lyrics": [
             "Right off my"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 2 3 4"
         },
         {
           "chords": [
@@ -435,7 +508,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 24,
           "lyrics": [
             "feet."
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 2/4 1/3 2/4"
         },
         {
           "chords": [
@@ -446,7 +521,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 25,
           "lyrics": [
             "I need you right"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 3 3 1 3 3"
         }
       ]
     },
@@ -471,7 +548,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 14,
           "lyrics": [
             "now,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "5"
         },
         {
           "chords": [
@@ -482,7 +561,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 15,
           "lyrics": [
             "I mean right"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 1 3 1 3"
         },
         {
           "chords": [
@@ -493,7 +574,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 16,
           "lyrics": [
             "now."
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -504,7 +587,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 17,
           "lyrics": [
             "I don't mean to"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 3 1 3 3"
         },
         {
           "chords": [
@@ -515,7 +600,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 18,
           "lyrics": [
             "morrow,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -526,7 +613,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 19,
           "lyrics": [
             "I mean right"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/3 5 3 5 4"
         },
         {
           "chords": [
@@ -537,7 +626,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 20,
           "lyrics": [
             "now."
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -548,7 +639,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 21,
           "lyrics": [
             "Come on, come on,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/3 3 3 3 5"
         },
         {
           "chords": [
@@ -556,7 +649,9 @@ export const boomBoomMusescore: Song = {
           ],
           "rh": "B4:4 B3+D4:4 C4+E4:4 D4+F4:4",
           "lh": "G2:4 D3:4 G2:4 D3:4",
-          "sourceNumber": 22
+          "sourceNumber": 22,
+          "lf": "5 1 5 1",
+          "rf": "5 1/2 2/4 3/5"
         },
         {
           "chords": [
@@ -567,7 +662,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 23,
           "lyrics": [
             "Come shake it up,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1/2 2 3 4"
         },
         {
           "chords": [
@@ -578,7 +675,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 24,
           "lyrics": [
             "baby."
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 2/4 3/5 1/2"
         },
         {
           "chords": [
@@ -589,7 +688,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 26,
           "lyrics": [
             "Come on, and"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "4 4 4 1"
         }
       ]
     },
@@ -614,7 +715,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 27,
           "lyrics": [
             "shake, (Shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 4 4"
         },
         {
           "chords": [
@@ -625,7 +728,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 28,
           "lyrics": [
             "baby) Shake it up,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "4 2 2 2 1"
         },
         {
           "chords": [
@@ -636,7 +741,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 29,
           "lyrics": [
             "baby, (Shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 4 4"
         },
         {
           "chords": [
@@ -647,7 +754,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 30,
           "lyrics": [
             "baby) Come on, now,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "4 2 4 2"
         },
         {
           "chords": [
@@ -658,7 +767,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 31,
           "lyrics": [
             "baby (Shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 3 3"
         },
         {
           "chords": [
@@ -669,7 +780,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 32,
           "lyrics": [
             "baby) I don't mean"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 1 3 4"
         },
         {
           "chords": [
@@ -680,7 +793,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 33,
           "lyrics": [
             "maybe (Shake it,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 1 3 1 4"
         },
         {
           "chords": [
@@ -691,7 +806,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 34,
           "lyrics": [
             "baby) You're drivin' me"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 3 3 1 3"
         },
         {
           "chords": [
@@ -702,7 +819,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 35,
           "lyrics": [
             "crazy, (Shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 3 3"
         },
         {
           "chords": [
@@ -713,7 +832,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 36,
           "lyrics": [
             "baby) Come on, come on"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 3 3 1 3"
         },
         {
           "chords": [
@@ -724,7 +845,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 37,
           "lyrics": [
             "(shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 3"
         },
         {
           "chords": [
@@ -735,7 +858,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 38,
           "lyrics": [
             "baby) Come on and"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 3 1"
         }
       ]
     },
@@ -760,7 +885,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 27,
           "lyrics": [
             "shake, (Shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 4 4"
         },
         {
           "chords": [
@@ -771,7 +898,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 28,
           "lyrics": [
             "baby) Shake it up,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "4 2 2 2 1"
         },
         {
           "chords": [
@@ -782,7 +911,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 29,
           "lyrics": [
             "baby, (Shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 4 4"
         },
         {
           "chords": [
@@ -793,7 +924,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 30,
           "lyrics": [
             "baby) Come on, now,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "4 2 4 2"
         },
         {
           "chords": [
@@ -804,7 +937,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 31,
           "lyrics": [
             "baby (Shake it"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "1 3 3"
         },
         {
           "chords": [
@@ -815,7 +950,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 32,
           "lyrics": [
             "baby) I don't mean"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 1 3 4"
         },
         {
           "chords": [
@@ -826,7 +963,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 33,
           "lyrics": [
             "maybe (Shake it,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 1 3 1 4"
         },
         {
           "chords": [
@@ -837,7 +976,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 34,
           "lyrics": [
             "Come on, come"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 3 3 1 3"
         },
         {
           "chords": [
@@ -848,7 +989,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 35,
           "lyrics": [
             "on,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "2 3 3"
         },
         {
           "chords": [
@@ -859,7 +1002,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 36,
           "lyrics": [
             "All right, all right"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 3 3 1 3"
         },
         {
           "chords": [
@@ -870,7 +1015,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 39,
           "lyrics": [
             "(Shake it,"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 3 3"
         },
         {
           "chords": [
@@ -881,7 +1028,9 @@ export const boomBoomMusescore: Song = {
           "sourceNumber": 40,
           "lyrics": [
             "baby)"
-          ]
+          ],
+          "lf": "5 1 5 1",
+          "rf": "3 1"
         }
       ]
     }

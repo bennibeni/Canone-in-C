@@ -129,6 +129,8 @@ Il file originale `public/scores/musescore/billie-jean.mxl` contiene 106 battute
 La riproduzione completa segue 1–54 → 15–50 → 55–106, cioè 142 battute suonate, mantenendo i numeri
 originali nella griglia. Le cinque parti di studio sono introduzione (1–14), tema (15–50), raccordo
 (51–54), ripresa dal segno (15–50) e coda (55–106). Le prime due battute sono pause di entrambe le mani.
+Le diteggiature sono proposte per entrambe le mani nella tonalità originale e conservate sulle legature.
+Il riff principale della sinistra usa 1–4–2–1–2–4–5–4; il file `.mxl` rimane invariato.
 
 Rigenerazione: `python scripts/musicxml/billie_jean.py public/scores/musescore/billie-jean.mxl lib/songs/musescore/billie-jean.ts`.
 Il comando verifica che i marcatori di navigazione siano quelli attesi. Il confronto indipendente con
@@ -198,3 +200,46 @@ Il metronomo segue i movimenti effettivi dopo il levare, anziché una griglia as
 File originale: `public/scores/musescore/boom-boom-john-lee-hooker-lead-sheet-with-lyrics.mxl`.
 Rigenerazione: `python -B scripts/musicxml/boom_boom.py public/scores/musescore/boom-boom-john-lee-hooker-lead-sheet-with-lyrics.mxl lib/songs/musescore/boom-boom.ts`.
 Test di melodia, basso, testo e ritmo: `node --test scripts/score/boom-boom.test.cjs`.
+
+## Da Musescore — Albachiara
+
+`/albachiara-musescore`: file di 33 battute in 4/4, attribuito a Vasco Rossi nella fonte.
+Note, pause, accordi con rivolti e posizioni originali, e legature sono importati dalla fonte.
+Le diteggiature di entrambe le mani sono proposte per lo studio nella tonalità originale;
+sono complete anche negli accordi e restano coerenti sulle legature. Il file `.mxl` conserva la versione senza diteggiature.
+I ritornelli chiusi 9–12 e 18–21 sono eseguiti due volte: 41 battute complessive.
+Il segno di apertura alla 13 non ha una chiusura corrispondente e non genera un'altra ripresa.
+
+La battuta 4 è una parte separata a semiminima = 32,5 (croma = 65 nel file);
+le altre parti sono a 70 BPM. Il lettore del brano completo usa un unico tempo regolabile.
+L'originale è conservato in `public/scores/musescore/albachiara.mxl` ed è scaricabile dalla pagina del brano.
+
+Rigenerazione: `python -B scripts/musicxml/albachiara.py public/scores/musescore/albachiara.mxl lib/songs/musescore/albachiara.ts`.
+Confronto indipendente di tutte le note con il MusicXML: `node --test scripts/score/albachiara.test.cjs`.
+
+## Da Musescore — Neil Young
+
+`/harvest-moon-musescore`: 137 battute in Re maggiore, 112 BPM, con terzine e tre acciaccature.
+`/after-the-gold-rush-musescore`: 47 battute scritte, 67 eseguite (1–25, 5–24, 26–47),
+90 BPM e finale dalla battuta originale 44 a 80 BPM. Il lettore completo usa il tempo medio delle parti.
+Le note legate attraverso attacchi intermedi sono mantenute fino alla continuazione indicata nella fonte.
+Entrambi conservano i file forniti in `public/scores/musescore`, scaricabili dalla pagina del brano.
+Le diteggiature sono proposte per entrambe le mani; `Measure.rgf` e `lgf` indicano le dita
+delle singole note di acciaccatura, in ordine, senza consumare le diteggiature delle note principali.
+
+Rigenerazione con `scripts/musicxml/neil_young.py`: argomenti `harvest-moon` oppure
+`after-the-gold-rush`, percorso del file sorgente e percorso TypeScript di destinazione.
+Confronto indipendente di altezze, durate, legature, riprese e acciaccature:
+`node --test scripts/score/neil-young.test.cjs`.
+
+## Da Musescore — Georgia On My Mind (immagini)
+
+`/georgia-on-my-mind-musescore`: arrangiamento di Diane M. McGahee, trascritto dalle
+due pagine PNG fornite. 31 battute in Fa maggiore, swing a 80 BPM, quattro parti.
+Le diteggiature sono proposte per entrambe le mani, incluse le sei acciaccature La♭–La.
+Conservate le legature fra battute e il bicordo conclusivo Mi–Fa; l'indicazione d'ottava
+sotto l'ultimo Fa del basso è resa come Fa1. Corona, arpeggio e ritardando restano espressivi manuali.
+Le immagini sono scaricabili dalla pagina; la versione Standards mantiene la propria voce nel catalogo.
+
+Rigenerazione: `python -B scripts/musicxml/georgia_images.py`.
+Verifiche: `node --test scripts/score/georgia-images.test.cjs`.

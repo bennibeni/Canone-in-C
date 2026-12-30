@@ -56,6 +56,32 @@ test('le voci e le legature sono valide in ogni parte e nel brano completo', () 
   assert.ok(built.notes.every((n) => n.start + n.dur <= built.length));
 });
 
+test('diteggiature complete, coerenti sul riff, negli accordi e sulle legature', () => {
+  assert.ok(built.notes.every(n => Number.isInteger(n.finger) && n.finger >= 1 && n.finger <= 5));
+  const rows = song.parts.flatMap(p => p.measures);
+  const riff = 'F#2:2 C#2:2 E2:2 F#2:2 E2:2 C#2:2 B1:2 C#2:2';
+  for (const row of rows.filter(m => m.lh === riff)) {
+    assert.equal(row.lf, '1 4 2 1 2 4 5 4');
+  }
+  const attacks = new Map();
+  for (const note of built.notes) {
+    const key = `${note.hand}:${note.start}`;
+    if (!attacks.has(key)) attacks.set(key, []);
+    attacks.get(key).push(note);
+    if (note.tieNext) {
+      const continuation = built.notes.find(n => n.hand === note.hand && n.midi === note.midi && n.start === note.start + note.dur);
+      assert.ok(continuation);
+      assert.equal(continuation.finger, note.finger);
+    }
+  }
+  for (const group of attacks.values()) {
+    group.sort((a, b) => a.midi - b.midi);
+    const fingers = group.map(n => n.finger);
+    assert.equal(new Set(fingers).size, fingers.length);
+    assert.deepEqual(fingers, [...fingers].sort((a, b) => group[0].hand === 'R' ? a - b : b - a));
+  }
+});
+
 test('note, attacchi e durate coincidono con il MusicXML lungo il percorso D.S./Coda', () => {
   const audit = spawnSync(process.env.PYTHON || 'python', [path.resolve(__dirname, '../musicxml/audit_mxl.py'), source], { encoding: 'utf8', windowsHide: true });
   assert.equal(audit.status, 0, audit.stderr || String(audit.error));

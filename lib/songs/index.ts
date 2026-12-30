@@ -1,4 +1,10 @@
 import { walkOnTheWildSideMusescore } from "./musescore/walk-on-the-wild-side";
+import { albachiaraMusescore } from "./musescore/albachiara";
+import { ilMioCantoLiberoMusescore } from "./musescore/il-mio-canto-libero";
+import { someoneLikeYouMusescore } from "./musescore/someone-like-you";
+import { harvestMoonMusescore } from "./musescore/harvest-moon";
+import { afterTheGoldRushMusescore } from "./musescore/after-the-gold-rush";
+import { georgiaOnMyMindMusescore } from "./musescore/georgia-on-my-mind";
 import { greensleevesSpartito } from "./greensleeves-spartito";
 import { amazingGraceSpartito } from "./amazing-grace-spartito";
 import { ohSusannaSpartito } from "./oh-susanna-spartito";
@@ -7,6 +13,7 @@ import { marciaNuzialeSpartito } from "./marcia-nuziale-spartito";
 import { ninnaNannaBrahmsSpartito } from "./ninna-nanna-brahms-spartito";
 import { theEntertainerVideo } from "./the-entertainer-video";
 import { theMarinesHymnSpartito } from "./the-marines-hymn-spartito";
+import { ridersOnTheStormFrammento } from "./riders-on-the-storm-frammento";
 import { crazyLittleThingCalledLoveMusescore } from "./musescore/crazy-little-thing-called-love";
 import { hitTheRoadJackMusescore } from "./musescore/hit-the-road-jack";
 import { sweetHomeChicagoMusescore } from "./musescore/sweet-home-chicago";
@@ -120,10 +127,10 @@ export { FOUR_CHORDS };
 /** «4 Chords Songs»: brani sui giri di «4 Chords» */
 export { FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS };
 /** brani trascritti da uno spartito stampato */
-export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto, greensleevesSpartito, amazingGraceSpartito, ohSusannaSpartito, furEliseFacileSpartito, marciaNuzialeSpartito, ninnaNannaBrahmsSpartito, theEntertainerVideo, theMarinesHymnSpartito]);
+export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto, greensleevesSpartito, amazingGraceSpartito, ohSusannaSpartito, furEliseFacileSpartito, marciaNuzialeSpartito, ninnaNannaBrahmsSpartito, theEntertainerVideo, theMarinesHymnSpartito, ridersOnTheStormFrammento]);
 
 /** Brani importati dai file MusicXML/MXL di MuseScore. */
-export const FROM_MUSESCORE: Song[] = byTitle([walkOnTheWildSideMusescore, crazyLittleThingCalledLoveMusescore, hitTheRoadJackMusescore, sweetHomeChicagoMusescore, singSingSingMusescore, moaninMusescore, theThrillIsGoneMusescore, cantaloupeIslandMusescore, moneyMusescore, billieJeanMusescore, sevenNationArmyMusescore, soWhatMusescore, chameleonMusescore, boomBoomMusescore]);
+export const FROM_MUSESCORE: Song[] = byTitle([georgiaOnMyMindMusescore, harvestMoonMusescore, afterTheGoldRushMusescore, ilMioCantoLiberoMusescore, someoneLikeYouMusescore, albachiaraMusescore, walkOnTheWildSideMusescore, crazyLittleThingCalledLoveMusescore, hitTheRoadJackMusescore, sweetHomeChicagoMusescore, singSingSingMusescore, moaninMusescore, theThrillIsGoneMusescore, cantaloupeIslandMusescore, moneyMusescore, billieJeanMusescore, sevenNationArmyMusescore, soWhatMusescore, chameleonMusescore, boomBoomMusescore]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
 export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...SCALES, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE, ...FROM_MUSESCORE];

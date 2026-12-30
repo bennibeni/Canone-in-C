@@ -138,6 +138,9 @@ export interface Measure {
   rf?: string;
   /** diteggiatura della mano sinistra; se manca si usa `Song.lhPattern` */
   lf?: string;
+  /** Dita delle acciaccature, nell'ordine delle singole note piccole. */
+  rgf?: string;
+  lgf?: string;
   /** note di un'altra versione del brano (es. dallo spartito) da segnare con un pallino sulla tastiera,
    *  senza suonarle; stessa sintassi di `rh`/`lh`, con le pause che completano la battuta */
   ghost?: string;
@@ -339,12 +342,14 @@ function parseVoice(
   key: KeyDef,
   rests: ScoreRest[],
   mlen = 16,
-  voice?: 2
+  voice?: 2,
+  graceFingers?: number[][] | null
 ): ScoreNote[] {
   const out: ScoreNote[] = [];
   const where = `Battuta ${measure + 1} (${hand}${voice ?? ""})`;
   let t = offset * TICK; // in tick
   let k = 0; // indice tra le note (pause escluse)
+  let gk = 0;
   for (const tok of tokenize(src, defDur, where)) {
     const start = ticksToSixteenths(t);
     const dur = ticksToSixteenths(tok.ticks);
@@ -364,7 +369,8 @@ function parseVoice(
         const graceN = seq.length - si;
         for (const p of step.split("+")) {
           const label = transposeSpelled(p, key);
-          out.push({ midi: noteToMidi(label), start: Math.max(0, start - 0.25 * graceN), dur: 0.25, hand, measure, label, grace: true, graceOf: start, graceN, ...(voice ? { voice } : {}) });
+          const finger = graceFingers?.[gk++]?.[0];
+          out.push({ midi: noteToMidi(label), start: Math.max(0, start - 0.25 * graceN), dur: 0.25, hand, measure, label, grace: true, graceOf: start, graceN, ...(finger ? { finger } : {}), ...(voice ? { voice } : {}) });
         }
       });
     }
@@ -484,8 +490,8 @@ export function buildPart(
   }
   source.measures.forEach((m, i) => {
     const start = measureStarts[i], len = measureLengths[i];
-    notes.push(...parseVoice(m.rh, "R", i, start, 4, nums(m.rf), undefined, key, rests, len));
-    notes.push(...parseVoice(m.lh, "L", i, start, 2, nums(m.lf), song.lhPattern, key, rests, len));
+    notes.push(...parseVoice(m.rh, "R", i, start, 4, nums(m.rf), undefined, key, rests, len, undefined, nums(m.rgf)));
+    notes.push(...parseVoice(m.lh, "L", i, start, 2, nums(m.lf), song.lhPattern, key, rests, len, undefined, nums(m.lgf)));
     if (m.rh2) notes.push(...parseVoice(m.rh2, "R", i, start, 4, nums(m.rf2), undefined, key, rests, len, 2));
     if (m.lh2) notes.push(...parseVoice(m.lh2, "L", i, start, 2, nums(m.lf2), undefined, key, rests, len, 2));
     if (m.ghost) ghosts.push(...parseVoice(m.ghost, "L", i, start, 4, null, undefined, key, [], len).map((n) => ({ ...n, tone: "pink" as const })));

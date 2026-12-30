@@ -16,6 +16,24 @@ const built = buildFull(song);
 const source = path.resolve(__dirname, '../../public/scores/musescore/boom-boom-john-lee-hooker-lead-sheet-with-lyrics.mxl');
 const range = (a, b) => Array.from({ length: b-a+1 }, (_, i) => String(a+i));
 
+test('diteggiature complete, accordi con dita distinte e continuità sulle legature', () => {
+  assert.ok(song.fullTips.some(t => t.includes('Diteggiature proposte')));
+  for (const note of built.notes) {
+    assert.ok(Number.isInteger(note.finger) && note.finger >= 1 && note.finger <= 5);
+    const chord = built.notes.filter(n => n.hand === note.hand && n.start === note.start).sort((a,b) => a.midi-b.midi);
+    assert.equal(new Set(chord.map(n => n.finger)).size, chord.length);
+    if (note.tieNext) {
+      const next = built.notes.find(n => n.hand === note.hand && n.midi === note.midi && n.start === note.start + note.dur);
+      assert.ok(next);
+      assert.equal(next.finger, note.finger);
+    }
+  }
+  for (let i=1;i<built.part.measures.length;i++) {
+    const notes = built.notes.filter(n => n.hand === 'L' && n.measure === i);
+    assert.deepEqual(notes.map(n => n.finger), notes.map((_,j) => j%2 === 0 ? 5 : 1));
+  }
+});
+
 test('il renderer VexFlow accetta il levare di 3½ movimenti con il metro nominale', () => {
   assert.throws(() => new Voice({numBeats: built.measureLengths[0]/4, beatValue:4}), /positive safe integers/);
   const voice = new Voice(built.measureSignatures[0]).setMode(Voice.Mode.SOFT);

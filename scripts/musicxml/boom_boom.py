@@ -6,8 +6,49 @@ import hashlib
 import json
 from pathlib import Path
 from import_musescore import load_score, read, serialize
+from fingering import finger
+import re
 
 ROOTS = {"C": ("C2", "G2"), "C6": ("C2", "G2"), "F7": ("F2", "C3"), "G7": ("G2", "D3")}
+
+
+def add_fingering(parts):
+    events, references, previous, tied = [], [], None, False
+    steps = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+    for part in parts:
+        for row in part["measures"]:
+            refs = []
+            for token in row["rh"].split():
+                names = token.split(":")[0].split("+")
+                if names == ["r"]:
+                    previous, tied = None, False
+                    continue
+                pitches = []
+                for name in names:
+                    match = re.fullmatch(r"([A-G])([#b]?)(\d+)(_?)", name)
+                    if not match:
+                        raise ValueError(f"Nota non prevista: {name}")
+                    step, accidental, octave, _ = match.groups()
+                    pitches.append(steps[step] + {"": 0, "#": 1, "b": -1}[accidental] + (int(octave) + 1) * 12)
+                if pitches != sorted(pitches):
+                    raise ValueError("Accordo non ordinato")
+                if tied:
+                    if pitches != previous:
+                        raise ValueError("Legatura parziale: aggiornare la diteggiatura")
+                else:
+                    events.append(pitches)
+                refs.append(len(events) - 1)
+                flags = [name.endswith("_") for name in names]
+                if any(flags) and not all(flags):
+                    raise ValueError("Legatura parziale non prevista")
+                previous, tied = pitches, all(flags)
+            references.append((row, refs))
+            # Il basso alterna fondamentale (5) e quinta (1).
+            row["lf"] = " ".join(str(5 if i % 2 == 0 else 1)
+                for i, token in enumerate(row["lh"].split()) if not token.startswith("r:"))
+    proposed = finger(events, "R")
+    for row, refs in references:
+        row["rf"] = " ".join("/".join(map(str, proposed[i])) for i in refs)
 
 
 def join_syllables(items):
@@ -113,6 +154,7 @@ def build(source):
             if text: row["lyrics"] = [text]
             rows.append(row)
         parts.append({"id": i + 1, "title": title, "subtitle": "Melodia originale e basso aggiunto", "focus": "Destra: canto; sinistra: fondamentale e quinta", "tempo": tempo, "firstMeasure": 1 if i == 0 else indices[0], **({"pickup": True} if i == 0 else {}), "tips": ["Il basso alterna fondamentale e quinta in semiminime; l'armonia segue gli accordi dello spartito.", "Il testo segue la strofa della ripetizione corrente."], "measures": rows})
+    add_fingering(parts)
     return {
         "slug": "boom-boom-musescore", "title": "Boom Boom", "composer": "John Lee Hooker", "collection": "musescore",
         "credit": "Melodia, testo e accordi dal lead sheet fornito. Accompagnamento di basso semplice aggiunto per lo studio, non presente nell’originale allegato.",
@@ -120,6 +162,7 @@ def build(source):
         "progression": ["C", "F7", "C", "G7", "F7", "C"], "progressionLabel": "blues in Do",
         "links": [{"label": "Scarica il lead sheet originale (.mxl)", "url": "/scores/musescore/boom-boom-john-lee-hooker-lead-sheet-with-lyrics.mxl"}],
         "fullTips": [
+            "Diteggiature proposte per lo studio nella tonalità originale: 1 = pollice, 5 = mignolo. Alla sinistra usa 5 sulla fondamentale e 1 sulla quinta; le note legate mantengono lo stesso dito. Le indicazioni non provengono dal lead sheet.",
             f"4/4, semiminima = {tempo:g}, come nel file. La melodia originale resta alla destra.",
             "Basso aggiunto: Do2–Sol2 su Do/Do6, Fa2–Do3 su Fa7 e Sol2–Re3 su Sol7, alternati in semiminime. Il levare iniziale resta senza basso perché non ha un accordo indicato.",
             "Le tre strofe e le prime/seconde volte finali sono già sviluppate; i numeri rimangono quelli dello spartito.",
