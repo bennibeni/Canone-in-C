@@ -27,7 +27,8 @@ if part is None:
     raise ValueError(f"Parte inesistente: {part_id}")
 measures = part.findall("measure")
 sustain_ties = "--sustain-ties" in sys.argv
-args = [a for a in sys.argv[2:] if a != "--sustain-ties"]
+cross_voice_ties = "--cross-voice-ties" in sys.argv
+args = [a for a in sys.argv[2:] if a not in ("--sustain-ties", "--cross-voice-ties")]
 if args:
     if args[0] != "--order":
         raise ValueError("Opzione non supportata")
@@ -59,6 +60,10 @@ for measure in measures:
         absolute = offset + start
         if "stop" in tie:
             previous = opened.get(key)
+            if previous is None and cross_voice_ties:
+                candidates = [k for k, n in opened.items() if k[0] == hand and k[2] == midi and n[1] + n[2] == absolute]
+                if len(candidates) == 1:
+                    previous = opened.pop(candidates[0])
             if previous is None or (previous[1] + previous[2] != absolute and not sustain_ties):
                 raise ValueError(f"Legatura XML senza origine: battuta {measure.attrib['number']}")
             previous[2] = absolute + duration - previous[1]

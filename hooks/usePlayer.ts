@@ -5,6 +5,8 @@ import type { BuiltPart, GhostTone, Hand, ScoreNote } from "@/lib/score";
 import { measureAt, metronomeEvents } from "@/lib/score";
 import { getCtx, playClick, playNote, resumeAudio } from "@/lib/audio";
 
+import { preloadNoteCues, playNoteCue, stopNoteCues } from "@/lib/noteCues";
+
 export type Mode = "listen" | "wait";
 export type HandSet = { R: boolean; L: boolean };
 
@@ -22,6 +24,7 @@ export interface PlayerOptions {
   playGhosts?: Partial<Record<GhostTone, boolean>>;
   /** «Triplet feel»: le crome in levare arrivano a 2/3 del movimento (lunga-corta) */
   swing?: boolean;
+  accompanimentCues?: boolean;
   onFinish?: (r: FinishResult) => void;
 }
 
@@ -55,6 +58,15 @@ export function usePlayer(opts: PlayerOptions) {
   const o = useRef(opts);
   o.current = opts;
   const { built } = opts;
+
+  const playRequest = useRef(0);
+  const cued = useRef(new Set<number>());
+  const cueNotes = useMemo(() => built.notes.filter((n) =>
+    n.hand === "L" && !n.voice && !n.grace && !n.tied &&
+    (n.start - built.measureStarts[n.measure]) % 8 === 0
+  ), [built]);
+  const cueNotesRef = useRef(cueNotes);
+  cueNotesRef.current = cueNotes;
 
   const posRef = useRef(0);
   const anchorCtx = useRef(0);
@@ -198,7 +210,9 @@ export function usePlayer(opts: PlayerOptions) {
     if (pos >= end) {
       if (repeat || loop) {
         if (mode === "wait") finish();
-        reanchor(start, now);
+        cued.current.clear();
+        stopNoteCues();
+        reanchor(start, now + (o.current.accompanimentCues ? 0.6 : 0));
         nextTarget.current = computeNextTarget(start, true);
         pos = start;
       } else {
@@ -212,6 +226,19 @@ export function usePlayer(opts: PlayerOptions) {
       }
     }
     posRef.current = pos;
+
+    // Anticipa il nome della prima nota di ogni gruppo di quattro crome.
+    if (o.current.accompanimentCues) {
+      for (const n of cueNotesRef.current) {
+        if (n.start < Math.max(start, anchorPos.current) || n.start >= end || cued.current.has(n.start)) continue;
+        if (mode === "wait" && n.start > nextTarget.current) continue;
+        const at = anchorCtx.current + (W(n.start) - W(anchorPos.current)) / rate - 0.6;
+        if (at <= now + LOOKAHEAD) {
+          playNoteCue(n.midi, Math.max(now, at));
+          cued.current.add(n.start);
+        }
+      }
+    }
 
     // scheduling audio
     if (!waiting.current) {
@@ -280,12 +307,17 @@ export function usePlayer(opts: PlayerOptions) {
   };
 
   const play = useCallback(async () => {
+    const request = ++playRequest.current;
     await resumeAudio();
+    if (o.current.accompanimentCues) await preloadNoteCues();
+    if (request !== playRequest.current) return;
+    cued.current.clear();
+    stopNoteCues();
     const [start, end] = bounds();
     let p = posRef.current;
     if (p < start || p >= end - 0.01) p = start;
     const c = getCtx();
-    const lead = 0.08;
+    const lead = o.current.accompanimentCues ? 0.68 : 0.08;
     const countIn = o.current.countIn ? o.current.built.measureBeats[measureAt(o.current.built, p)] * 4 : 0;
     // con il count-in l'ancora è una battuta prima
     anchorPos.current = p - countIn;
@@ -301,7 +333,9 @@ export function usePlayer(opts: PlayerOptions) {
   }, [bounds, computeNextTarget, tick]);
 
   const pause = useCallback(() => {
+    playRequest.current++;
     stopLoop();
+    stopNoteCues();
     waiting.current = false;
     publishTargets([]);
     setPlaying(false);
@@ -312,6 +346,9 @@ export function usePlayer(opts: PlayerOptions) {
     (p: number) => {
       const [start, end] = bounds();
       const q = Math.max(start, Math.min(end - 0.001, p));
+      playRequest.current++;
+      stopNoteCues();
+      cued.current.clear();
       posRef.current = q;
       waiting.current = false;
       publishTargets([]);
@@ -344,7 +381,7 @@ export function usePlayer(opts: PlayerOptions) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [built, opts.mode, opts.practice.R, opts.practice.L, opts.loop?.[0], opts.loop?.[1]]);
 
-  useEffect(() => () => stopLoop(), []);
+  useEffect(() => () => { playRequest.current++; stopLoop(); stopNoteCues(); }, []);
 
   const flashKey = (midi: number, st: KeyState, ms?: number) => {
     setUserKeys((prev) => {

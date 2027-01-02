@@ -243,3 +243,53 @@ Le immagini sono scaricabili dalla pagina; la versione Standards mantiene la pro
 
 Rigenerazione: `python -B scripts/musicxml/georgia_images.py`.
 Verifiche: `node --test scripts/score/georgia-images.test.cjs`.
+
+## Da Musescore — All the Things You Are
+
+`/all-the-things-you-are-musescore`: melodia del lead sheet fornito, 36 battute in La♭,
+forma A1–A2–B–A3 e tempo originale 164 BPM. Conservate la terzina di semiminime alla 14
+e le legature. Il D.C. finale si esegue con la ripetizione del lettore.
+Accompagnamento aggiunto con accordi compatti di tre/quattro note sotto Do4,
+un attacco per ogni cambio armonico; diteggiature proposte per entrambe le mani.
+Quinta omessa nelle settime non alterate, conservata nei semidiminuiti e nel Do7♯5 alla 24.
+L'originale senza accompagnamento è scaricabile dalla pagina del brano.
+
+Rigenerazione: `python -B scripts/musicxml/all_the_things.py`.
+Confronto indipendente della melodia e verifica di armonia e diteggiature:
+`node --test scripts/score/all-the-things.test.cjs`.
+
+## Da Musescore — Notturno op. 9 n. 2, facile
+
+`/nocturne-op-9-no-2-easy-musescore`: arrangiamento fornito di Murilo Pedroza,
+65 misure in Mi♭ maggiore, 3/4, Andante a 110 BPM. Levare iniziale di una semiminima.
+Conservati accompagnamento, pause, legature e i due gruppi di acciaccature (battute 6 e 50).
+Diteggiature proposte per entrambe le mani, incluse tutte le note piccole.
+Il file originale è scaricabile dalla pagina; non vengono aggiunti accordi o parti alla fonte.
+
+Rigenerazione: `python -B scripts/musicxml/nocturne_easy.py`.
+Confronto indipendente con il MusicXML: `node --test scripts/score/nocturne-easy.test.cjs`.
+
+## Da Musescore — Yesterday (Jazzy Yesterday)
+
+`/yesterday-musescore`: due parti del file duo fornito, in Fa maggiore, 4/4 e 80 BPM
+(metronomo stampato, successivo a un evento iniziale a 120). Levare di una croma.
+29 misure scritte, 36 eseguite: 1–10, 4–10, 11–29. Il segno «2» alla 11 non ha una prima
+volta delimitata: si segue la ripetizione esplicita, senza aggiungere salti.
+Conservate note tenute fra le voci e legature che passano da una voce all'altra.
+Gli unisoni simultanei diventano un unico tasto tenuto per la durata maggiore.
+Diteggiature proposte per entrambe le mani; ritardando finale manuale. Fonte scaricabile dalla pagina.
+
+Rigenerazione: `python -B scripts/musicxml/yesterday_duo.py`.
+Verifica delle due parti contro il MusicXML: `node --test scripts/score/yesterday.test.cjs`.
+L'audit indipendente supporta `--cross-voice-ties` per le legature fra voci diverse.
+
+## Da Musescore — Bella ciao, versione lenta
+
+`/bella-ciao-musescore`: arrangiamento fornito di Rafal Piwowarczuk, 41 battute
+in Mi minore, 4/4 a 65 BPM. Conservati accompagnamento, pause, altezze sonore
+MusicXML nei passaggi d'ottava e legature. Diteggiature proposte per entrambe le mani.
+Le dinamiche e il ritardando dalla battuta 38 guidano l'esecuzione manuale.
+Il file originale è scaricabile dalla pagina del brano.
+
+Rigenerazione: `python -B scripts/musicxml/bella_ciao.py`.
+Confronto indipendente delle note con il MusicXML: `node --test scripts/score/bella-ciao.test.cjs`.

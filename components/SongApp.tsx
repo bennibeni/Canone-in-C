@@ -109,7 +109,7 @@ export default function SongApp({ slug }: { slug: string }) {
   const swingAvailable = !!song.swing || song.parts.some((p) => p.swing);
   const [swing, setSwing] = useState(partSwing);
   useEffect(() => setSwing(partSwing), [partSwing, song.slug]);
-  const player = usePlayer({ built, tempo, mode, practice, loop, repeat, metronome, countIn, playGhosts, swing, onFinish });
+  const player = usePlayer({ built, tempo, mode, practice, loop, repeat, metronome, countIn, playGhosts, swing, accompanimentCues: slug === "canone" && keyId === "C", onFinish });
   const { playing, pause, seek, userPress, userRelease, pressTargets } = player;
 
   // suono: sintetizzato o campioni .wav del pianoforte (scelta ricordata nel browser)
@@ -145,7 +145,11 @@ export default function SongApp({ slug }: { slug: string }) {
   }, [sound, built]);
   const play = useCallback(async () => {
     if (loading.current) await loading.current;
-    await player.play();
+    try {
+      await player.play();
+    } catch {
+      setToast("Impossibile caricare l’audio. Riprova la riproduzione.");
+    }
   }, [player.play]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [lo, hi] = useMemo(() => rangeFor(built.minMidi, built.maxMidi), [built]);

@@ -5,6 +5,10 @@ import { someoneLikeYouMusescore } from "./musescore/someone-like-you";
 import { harvestMoonMusescore } from "./musescore/harvest-moon";
 import { afterTheGoldRushMusescore } from "./musescore/after-the-gold-rush";
 import { georgiaOnMyMindMusescore } from "./musescore/georgia-on-my-mind";
+import { allTheThingsYouAreMusescore } from "./musescore/all-the-things-you-are";
+import { nocturneEasyMusescore } from "./musescore/nocturne-op-9-no-2-easy";
+import { yesterdayMusescore } from "./musescore/yesterday";
+import { bellaCiaoMusescore } from "./musescore/bella-ciao";
 import { greensleevesSpartito } from "./greensleeves-spartito";
 import { amazingGraceSpartito } from "./amazing-grace-spartito";
 import { ohSusannaSpartito } from "./oh-susanna-spartito";
@@ -130,7 +134,7 @@ export { FOUR_CHORD_SONGS, THREE_CHORD_SONGS, TWO_CHORD_SONGS };
 export const FROM_SCORE: Song[] = byTitle([nunMeScucciaSpartito, blowinInTheWind, noWomanNoCrySpartito, letItBeSpartito, comeTogetherSpartito, heyJudeCompleto, greensleevesSpartito, amazingGraceSpartito, ohSusannaSpartito, furEliseFacileSpartito, marciaNuzialeSpartito, ninnaNannaBrahmsSpartito, theEntertainerVideo, theMarinesHymnSpartito, ridersOnTheStormFrammento]);
 
 /** Brani importati dai file MusicXML/MXL di MuseScore. */
-export const FROM_MUSESCORE: Song[] = byTitle([georgiaOnMyMindMusescore, harvestMoonMusescore, afterTheGoldRushMusescore, ilMioCantoLiberoMusescore, someoneLikeYouMusescore, albachiaraMusescore, walkOnTheWildSideMusescore, crazyLittleThingCalledLoveMusescore, hitTheRoadJackMusescore, sweetHomeChicagoMusescore, singSingSingMusescore, moaninMusescore, theThrillIsGoneMusescore, cantaloupeIslandMusescore, moneyMusescore, billieJeanMusescore, sevenNationArmyMusescore, soWhatMusescore, chameleonMusescore, boomBoomMusescore]);
+export const FROM_MUSESCORE: Song[] = byTitle([bellaCiaoMusescore, yesterdayMusescore, nocturneEasyMusescore, allTheThingsYouAreMusescore, georgiaOnMyMindMusescore, harvestMoonMusescore, afterTheGoldRushMusescore, ilMioCantoLiberoMusescore, someoneLikeYouMusescore, albachiaraMusescore, walkOnTheWildSideMusescore, crazyLittleThingCalledLoveMusescore, hitTheRoadJackMusescore, sweetHomeChicagoMusescore, singSingSingMusescore, moaninMusescore, theThrillIsGoneMusescore, cantaloupeIslandMusescore, moneyMusescore, billieJeanMusescore, sevenNationArmyMusescore, soWhatMusescore, chameleonMusescore, boomBoomMusescore]);
 
 /** Tutti i brani: principali, «Brani facili» (Christian Salerno), «Blues», «Standards» e «Da MIDI» */
 export const SONGS: Song[] = [...MAIN_SONGS, ...SALERNO, ...BLUES, ...BOOGIES, ...RIFFS, ...ESERCIZI, ...SCALES, ...FOUR_CHORDS, ...CHORD_SONGS, ...STANDARDS, ...FROM_MIDI, ...FROM_SCORE, ...FROM_MUSESCORE];

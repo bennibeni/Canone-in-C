@@ -1,0 +1,54 @@
+const fs = require('node:fs');
+const Module = require('node:module');
+const assert = require('node:assert/strict');
+const ts = require('typescript');
+require.extensions['.ts'] = (mod, file) => mod._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, file);
+const score = require('../../lib/score.ts');
+const { canone } = require('../../lib/songs/canone.ts');
+let frame, now = 0, calls = [], stops = 0;
+global.requestAnimationFrame = fn => { frame = fn; return 1; };
+global.cancelAnimationFrame = () => { frame = null; };
+const original = Module._load;
+Module._load = function (id, ...args) {
+  if (id === 'react') return { useRef: current => ({ current }), useMemo: fn => fn(), useCallback: fn => fn, useState: initial => [initial, () => {}], useEffect: () => {} };
+  if (id === '@/lib/score') return score;
+  if (id === '@/lib/audio') return { getCtx: () => ({ currentTime: now }), resumeAudio: async () => {}, playNote: () => {}, playClick: () => {} };
+  if (id === '@/lib/noteCues') return { preloadNoteCues: async () => {}, playNoteCue: (midi, at) => calls.push({ midi, at }), stopNoteCues: () => stops++ };
+  return original.call(this, id, ...args);
+};
+const { usePlayer } = require('../../hooks/usePlayer.ts');
+Module._load = original;
+(async () => {
+  for (const part of canone.parts) {
+    calls = []; now = 0;
+    const built = score.buildPart(canone, part);
+    const player = usePlayer({ built, tempo: 60, mode: 'listen', practice: { R: true, L: false }, loop: null, repeat: false, metronome: false, countIn: false, accompanimentCues: true });
+    await player.play();
+    for (now = 0; now < built.length / 4 + 0.7; now += 0.02) if (frame) frame();
+    const expected = built.notes.filter(n => n.hand === 'L' && (n.start - built.measureStarts[n.measure]) % 8 === 0);
+    assert.equal(calls.length, part.measures.length * 2);
+    assert.deepEqual(calls.map(c => c.midi), expected.map(n => n.midi));
+    calls.forEach((c, i) => assert.ok(Math.abs(c.at - (0.08 + expected[i].start / 4)) < 0.025));
+    await player.play();
+    const before = stops;
+    player.pause();
+    assert.equal(stops, before + 1);
+    assert.equal(frame, null);
+  }
+  calls = []; now = 0;
+  const built = score.buildFull(canone);
+  const options = { built, tempo: 60, mode: 'wait', practice: { R: false, L: true }, loop: null, repeat: false, metronome: false, countIn: false, accompanimentCues: true };
+  const waiting = usePlayer(options);
+  await waiting.play();
+  for (now = 0; now < 4; now += 0.02) if (frame) frame();
+  assert.equal(calls.length, 1, 'nessun richiamo ripetuto durante attesa');
+  assert.equal(calls[0].midi % 12, 0);
+  waiting.pause();
+  calls = []; now = 0;
+  const disabled = usePlayer({ ...options, mode: 'listen', accompanimentCues: false });
+  await disabled.play();
+  for (now = 0; now < 5; now += 0.02) if (frame) frame();
+  assert.equal(calls.length, 0);
+  disabled.pause();
+  console.log('OK: richiami anticipati corretti nelle quattro parti; pausa e ripartenza.');
+})().catch(error => { console.error(error); process.exitCode = 1; });
